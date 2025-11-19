@@ -1,0 +1,303 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{from} \PYG{n+nn}{random} \PYG{k+kn}{import} \PYG{n}{randint}\PYG{p}{,} \PYG{n}{randrange}
+
+\PYG{k+kn}{from} \PYG{n+nn}{tools} \PYG{k+kn}{import} \PYG{o}{*}
+\PYG{k+kn}{from} \PYG{n+nn}{map} \PYG{k+kn}{import} \PYG{o}{*}
+\PYG{k+kn}{from} \PYG{n+nn}{polaire} \PYG{k+kn}{import} \PYG{o}{*}
+
+\PYG{n}{SCORE\PYGZus{}INF} \PYG{o}{=} \PYG{l+m+mi}{2147483648}
+
+\PYG{c+c1}{\PYGZsh{}\PYGZsh{}\PYGZsh{} fonctions utilitaires de tri et d\PYGZsq{}evaluation}
+\PYG{k}{def} \PYG{n+nf}{sort\PYGZus{}pop}\PYG{p}{(}\PYG{n}{pop}\PYG{p}{,} \PYG{n}{scores}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Trie la population en fonction du score calcule\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{tuples} \PYG{o}{=} \PYG{p}{[(}\PYG{n}{indiv}\PYG{p}{,} \PYG{n}{scores}\PYG{p}{[}\PYG{n}{i}\PYG{p}{])} \PYG{k}{for} \PYG{n}{i}\PYG{p}{,} \PYG{n}{indiv} \PYG{o+ow}{in} \PYG{n+nb}{enumerate}\PYG{p}{(}\PYG{n}{pop}\PYG{p}{)]}
+    \PYG{n}{tuples}\PYG{o}{.}\PYG{n}{sort}\PYG{p}{(}\PYG{n}{key}\PYG{o}{=}\PYG{k}{lambda} \PYG{n}{t}\PYG{p}{:} \PYG{n}{t}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{])}
+    \PYG{n}{pop} \PYG{o}{=} \PYG{p}{[}\PYG{n}{t}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{k}{for} \PYG{n}{t} \PYG{o+ow}{in} \PYG{n}{tuples}\PYG{p}{]}
+    \PYG{n}{scores} \PYG{o}{=} \PYG{p}{[}\PYG{n}{t}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]} \PYG{k}{for} \PYG{n}{t} \PYG{o+ow}{in} \PYG{n}{tuples}\PYG{p}{]}
+
+    \PYG{k}{return} \PYG{n}{pop}\PYG{p}{,} \PYG{n}{scores}
+
+\PYG{k}{def} \PYG{n+nf}{evaluate}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{path}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Calcule le temps necessaire pour parcourir un chemin\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{travel\PYGZus{}time} \PYG{o}{=} \PYG{l+m+mi}{0}
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{):}
+        \PYG{n}{x1\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y1\PYGZus{}NAV} \PYG{o}{=} \PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]}
+        \PYG{n}{x2\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y2\PYGZus{}NAV} \PYG{o}{=} \PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{]}
+        \PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5} \PYG{o}{=} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{closest\PYGZus{}wind\PYGZus{}measure}\PYG{p}{(}\PYG{n}{x1\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y1\PYGZus{}NAV}\PYG{p}{)}
+        
+        \PYG{n}{distance} \PYG{o}{=} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{distance\PYGZus{}ortho}\PYG{p}{(}\PYG{n}{x1\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y1\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{x2\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y2\PYGZus{}NAV}\PYG{p}{)} \PYG{c+c1}{\PYGZsh{} en mile}
+        \PYG{k}{try}\PYG{p}{:}
+            \PYG{c+c1}{\PYGZsh{} conversion m/s en kn}
+            \PYG{n}{w\PYGZus{}speed} \PYG{o}{=} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{wind\PYGZus{}speed}\PYG{p}{(}\PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{travel\PYGZus{}time}\PYG{p}{)}\PYG{o}{*}\PYG{l+m+mf}{1.944}
+        \PYG{k}{except}\PYG{p}{:}
+            \PYG{k}{return} \PYG{n}{SCORE\PYGZus{}INF}
+        \PYG{n}{angle} \PYG{o}{=} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{angle\PYGZus{}attaque}\PYG{p}{(}\PYG{n}{x1\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y1\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{travel\PYGZus{}time}\PYG{p}{,} \PYG{p}{(}\PYG{n}{x2\PYGZus{}NAV}\PYG{o}{\PYGZhy{}}\PYG{n}{x1\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y2\PYGZus{}NAV}\PYG{o}{\PYGZhy{}}\PYG{n}{y1\PYGZus{}NAV}\PYG{p}{))}
+        \PYG{n}{vitesse} \PYG{o}{=} \PYG{n}{pol}\PYG{o}{.}\PYG{n}{speed}\PYG{p}{(}\PYG{n}{w\PYGZus{}speed}\PYG{p}{,} \PYG{n}{angle}\PYG{p}{)} \PYG{c+c1}{\PYGZsh{} en kn (mile/h)}
+        
+        \PYG{k}{if} \PYG{n}{vitesse} \PYG{o}{==} \PYG{l+m+mi}{0}\PYG{p}{:}
+            \PYG{k}{return} \PYG{n}{SCORE\PYGZus{}INF}
+        
+        \PYG{n}{dt} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{round}\PYG{p}{(}\PYG{n}{distance}\PYG{o}{/}\PYG{n}{vitesse}\PYG{o}{*}\PYG{l+m+mi}{3600}\PYG{p}{))}
+        \PYG{n}{travel\PYGZus{}time} \PYG{o}{+=} \PYG{n}{dt}
+        
+    \PYG{k}{return} \PYG{n}{travel\PYGZus{}time}
+
+\PYG{c+c1}{\PYGZsh{}\PYGZsh{}\PYGZsh{} fonctions pour creer une population initiale}
+\PYG{n}{table} \PYG{o}{=} \PYG{n+nb}{set}\PYG{p}{()}
+\PYG{k}{def} \PYG{n+nf}{gen\PYGZus{}path\PYGZus{}discret}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{x\PYGZus{}start}\PYG{p}{,} \PYG{n}{y\PYGZus{}start}\PYG{p}{,} \PYG{n}{x\PYGZus{}end}\PYG{p}{,} \PYG{n}{y\PYGZus{}end}\PYG{p}{,} \PYG{n}{resolution}\PYG{p}{,} \PYG{n}{root}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Renvoie un chemin navigable (en coordonnees) entre deux points (inclus)\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{k}{if} \PYG{n}{root}\PYG{p}{:}
+        \PYG{n}{table}\PYG{o}{.}\PYG{n}{clear}\PYG{p}{()}
+    \PYG{k}{if} \PYG{p}{(}\PYG{n}{x\PYGZus{}start}\PYG{p}{,} \PYG{n}{y\PYGZus{}start}\PYG{p}{,} \PYG{n}{x\PYGZus{}end}\PYG{p}{,} \PYG{n}{y\PYGZus{}end}\PYG{p}{)} \PYG{o+ow}{in} \PYG{n}{table}\PYG{p}{:}
+        \PYG{k}{raise} \PYG{n+ne}{RecursionError}
+    \PYG{n}{table}\PYG{o}{.}\PYG{n}{add}\PYG{p}{((}\PYG{n}{x\PYGZus{}start}\PYG{p}{,} \PYG{n}{y\PYGZus{}start}\PYG{p}{,} \PYG{n}{x\PYGZus{}end}\PYG{p}{,} \PYG{n}{y\PYGZus{}end}\PYG{p}{))}
+
+    \PYG{k}{if} \PYG{n+nb}{abs}\PYG{p}{(}\PYG{n}{x\PYGZus{}end}\PYG{o}{\PYGZhy{}}\PYG{n}{x\PYGZus{}start}\PYG{p}{)}\PYG{o}{+}\PYG{n+nb}{abs}\PYG{p}{(}\PYG{n}{y\PYGZus{}end}\PYG{o}{\PYGZhy{}}\PYG{n}{y\PYGZus{}start}\PYG{p}{)} \PYG{o}{\PYGZlt{}=} \PYG{n}{resolution}\PYG{p}{:}
+        \PYG{k}{return} \PYG{p}{[(}\PYG{n}{x\PYGZus{}start}\PYG{p}{,} \PYG{n}{y\PYGZus{}start}\PYG{p}{),} \PYG{p}{(}\PYG{n}{x\PYGZus{}end}\PYG{p}{,} \PYG{n}{y\PYGZus{}end}\PYG{p}{)]}
+    
+    \PYG{n}{x\PYGZus{}mid} \PYG{o}{=} \PYG{n+nb}{round}\PYG{p}{((}\PYG{n}{x\PYGZus{}start}\PYG{o}{+}\PYG{n}{x\PYGZus{}end}\PYG{p}{)}\PYG{o}{/}\PYG{l+m+mi}{2}\PYG{p}{)}
+    \PYG{n}{y\PYGZus{}mid} \PYG{o}{=} \PYG{n+nb}{round}\PYG{p}{((}\PYG{n}{y\PYGZus{}start}\PYG{o}{+}\PYG{n}{y\PYGZus{}end}\PYG{p}{)}\PYG{o}{/}\PYG{l+m+mi}{2}\PYG{p}{)}
+    \PYG{n}{vect\PYGZus{}normal} \PYG{o}{=} \PYG{p}{(}\PYG{n}{y\PYGZus{}start}\PYG{o}{\PYGZhy{}}\PYG{n}{y\PYGZus{}end}\PYG{p}{,} \PYG{n}{x\PYGZus{}end}\PYG{o}{\PYGZhy{}}\PYG{n}{x\PYGZus{}start}\PYG{p}{)}
+    \PYG{n}{i} \PYG{o}{=} \PYG{l+m+mi}{0}
+    \PYG{k}{if} \PYG{n}{vect\PYGZus{}normal}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{0}\PYG{p}{:} \PYG{c+c1}{\PYGZsh{} cas particulier}
+        \PYG{k}{while} \PYG{k+kc}{True}\PYG{p}{:}
+            \PYG{n}{x\PYGZus{}pt} \PYG{o}{=} \PYG{n}{x\PYGZus{}mid}
+            \PYG{n}{y\PYGZus{}pt} \PYG{o}{=} \PYG{n}{y\PYGZus{}mid} \PYG{o}{+} \PYG{n}{i}
+            \PYG{k}{if} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y\PYGZus{}pt}\PYG{p}{][}\PYG{n}{x\PYGZus{}pt}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}
+                \PYG{k}{break}
+            
+            \PYG{n}{y\PYGZus{}pt} \PYG{o}{=} \PYG{n}{y\PYGZus{}mid} \PYG{o}{\PYGZhy{}} \PYG{n}{i}
+            \PYG{k}{if} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y\PYGZus{}pt}\PYG{p}{][}\PYG{n}{x\PYGZus{}pt}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}
+                \PYG{k}{break}
+            \PYG{n}{i} \PYG{o}{+=} \PYG{l+m+mi}{1}
+    
+    \PYG{k}{else}\PYG{p}{:} \PYG{c+c1}{\PYGZsh{} Bresenham}
+        \PYG{k}{while} \PYG{k+kc}{True}\PYG{p}{:}
+            \PYG{n}{D} \PYG{o}{=} \PYG{n}{vect\PYGZus{}normal}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{/}\PYG{n}{vect\PYGZus{}normal}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}
+            \PYG{n}{x\PYGZus{}pt} \PYG{o}{=} \PYG{n}{x\PYGZus{}mid} \PYG{o}{+} \PYG{n}{i}
+            \PYG{n}{y\PYGZus{}pt} \PYG{o}{=} \PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{D}\PYG{o}{*}\PYG{p}{(}\PYG{n}{x\PYGZus{}pt}\PYG{o}{\PYGZhy{}}\PYG{n}{x\PYGZus{}mid}\PYG{p}{)} \PYG{o}{+} \PYG{n}{y\PYGZus{}mid}\PYG{p}{)}
+            \PYG{k}{if} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y\PYGZus{}pt}\PYG{p}{][}\PYG{n}{x\PYGZus{}pt}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}
+                \PYG{k}{break}
+
+            \PYG{n}{x\PYGZus{}pt} \PYG{o}{=} \PYG{n}{x\PYGZus{}mid} \PYG{o}{\PYGZhy{}} \PYG{n}{i}
+            \PYG{n}{y\PYGZus{}pt} \PYG{o}{=} \PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{D}\PYG{o}{*}\PYG{p}{(}\PYG{n}{x\PYGZus{}pt}\PYG{o}{\PYGZhy{}}\PYG{n}{x\PYGZus{}mid}\PYG{p}{)} \PYG{o}{+} \PYG{n}{y\PYGZus{}mid}\PYG{p}{)}
+            \PYG{k}{if} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y\PYGZus{}pt}\PYG{p}{][}\PYG{n}{x\PYGZus{}pt}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}
+                \PYG{k}{break}
+            \PYG{n}{i} \PYG{o}{+=} \PYG{l+m+mi}{1}
+
+    \PYG{n}{debut} \PYG{o}{=} \PYG{n}{gen\PYGZus{}path\PYGZus{}discret}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{x\PYGZus{}start}\PYG{p}{,} \PYG{n}{y\PYGZus{}start}\PYG{p}{,} \PYG{n}{x\PYGZus{}pt}\PYG{p}{,} \PYG{n}{y\PYGZus{}pt}\PYG{p}{,} \PYG{n}{resolution}\PYG{p}{,} \PYG{k+kc}{False}\PYG{p}{)}
+    \PYG{n}{fin} \PYG{o}{=} \PYG{n}{gen\PYGZus{}path\PYGZus{}discret}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{x\PYGZus{}pt}\PYG{p}{,} \PYG{n}{y\PYGZus{}pt}\PYG{p}{,} \PYG{n}{x\PYGZus{}end}\PYG{p}{,} \PYG{n}{y\PYGZus{}end}\PYG{p}{,} \PYG{n}{resolution}\PYG{p}{,} \PYG{k+kc}{False}\PYG{p}{)}
+    
+    \PYG{k}{return} \PYG{n}{debut}\PYG{p}{[:}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{+}\PYG{n}{fin}
+
+\PYG{k}{def} \PYG{n+nf}{gen\PYGZus{}random\PYGZus{}path}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{path}\PYG{p}{,} \PYG{n}{spread}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Genère un nouveau chemin aleatoire qui conserve le debut et la fin\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{new\PYGZus{}path} \PYG{o}{=} \PYG{p}{[}\PYG{n}{path}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]}
+
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{):}
+        \PYG{n}{x}\PYG{p}{,} \PYG{n}{y} \PYG{o}{=} \PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]}
+
+        \PYG{n}{new\PYGZus{}x} \PYG{o}{=} \PYG{n}{randint}\PYG{p}{(}\PYG{n+nb}{max}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{x}\PYG{o}{\PYGZhy{}}\PYG{n}{spread}\PYG{p}{),} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{x}\PYG{o}{+}\PYG{n}{spread}\PYG{p}{))}
+        \PYG{n}{new\PYGZus{}y} \PYG{o}{=} \PYG{n}{randint}\PYG{p}{(}\PYG{n+nb}{max}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{y}\PYG{o}{\PYGZhy{}}\PYG{n}{spread}\PYG{p}{),} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{y}\PYG{o}{+}\PYG{n}{spread}\PYG{p}{))}
+        \PYG{k}{while} \PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{new\PYGZus{}y}\PYG{p}{][}\PYG{n}{new\PYGZus{}x}\PYG{p}{]} \PYG{o}{!=} \PYG{l+m+mi}{1}
+               \PYG{o+ow}{or} \PYG{p}{(}\PYG{n}{new\PYGZus{}x}\PYG{p}{,} \PYG{n}{new\PYGZus{}y}\PYG{p}{)} \PYG{o+ow}{in} \PYG{n}{new\PYGZus{}path}
+               \PYG{o+ow}{or} \PYG{p}{(}\PYG{n}{new\PYGZus{}x}\PYG{p}{,} \PYG{n}{new\PYGZus{}y}\PYG{p}{)} \PYG{o}{==} \PYG{n}{path}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]):}
+            \PYG{n}{new\PYGZus{}x} \PYG{o}{=} \PYG{n}{randint}\PYG{p}{(}\PYG{n+nb}{max}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{x}\PYG{o}{\PYGZhy{}}\PYG{n}{spread}\PYG{p}{),} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{x}\PYG{o}{+}\PYG{n}{spread}\PYG{p}{))}
+            \PYG{n}{new\PYGZus{}y} \PYG{o}{=} \PYG{n}{randint}\PYG{p}{(}\PYG{n+nb}{max}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{y}\PYG{o}{\PYGZhy{}}\PYG{n}{spread}\PYG{p}{),} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{y}\PYG{o}{+}\PYG{n}{spread}\PYG{p}{))}
+        
+        \PYG{n}{new\PYGZus{}path}\PYG{o}{.}\PYG{n}{append}\PYG{p}{((}\PYG{n}{new\PYGZus{}x}\PYG{p}{,} \PYG{n}{new\PYGZus{}y}\PYG{p}{))}
+    
+    \PYG{n}{new\PYGZus{}path}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{path}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{])}
+    \PYG{k}{return} \PYG{n}{new\PYGZus{}path}
+
+\PYG{k}{def} \PYG{n+nf}{gen\PYGZus{}init\PYGZus{}pop}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{path}\PYG{p}{,} \PYG{n}{spread}\PYG{p}{,} \PYG{n}{size}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Genère une population de size chemins valides\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{pop} \PYG{o}{=} \PYG{p}{[]}
+    \PYG{n}{scores} \PYG{o}{=} \PYG{p}{[]}
+    \PYG{k}{while} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{pop}\PYG{p}{)} \PYG{o}{!=} \PYG{n}{size}\PYG{p}{:}
+        \PYG{n}{indiv} \PYG{o}{=} \PYG{n}{gen\PYGZus{}random\PYGZus{}path}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{path}\PYG{p}{,} \PYG{n}{spread}\PYG{p}{)}
+        \PYG{n}{score} \PYG{o}{=} \PYG{n}{evaluate}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{indiv}\PYG{p}{)}
+        \PYG{k}{if} \PYG{n}{score} \PYG{o}{==} \PYG{n}{SCORE\PYGZus{}INF}\PYG{p}{:}
+            \PYG{k}{continue}
+        \PYG{n}{pop}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{indiv}\PYG{p}{)}
+        \PYG{n}{scores}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{score}\PYG{p}{)}
+    \PYG{k}{return} \PYG{n}{sort\PYGZus{}pop}\PYG{p}{(}\PYG{n}{pop}\PYG{p}{,} \PYG{n}{scores}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{}\PYGZsh{}\PYGZsh{} operation de cross\PYGZhy{}over}
+\PYG{k}{def} \PYG{n+nf}{cross\PYGZus{}over}\PYG{p}{(}\PYG{n}{path1}\PYG{p}{,} \PYG{n}{path2}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Cross over non deterministe optimisé\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{length1} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path1}\PYG{p}{)}
+    \PYG{n}{length2} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path2}\PYG{p}{)}
+    \PYG{n}{nb\PYGZus{}couples} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{l+m+mf}{0.10}\PYG{o}{*}\PYG{n}{length1}\PYG{o}{*}\PYG{n}{length2}\PYG{p}{)}
+    \PYG{n}{indices} \PYG{o}{=} \PYG{p}{[(}\PYG{n}{randrange}\PYG{p}{(}\PYG{n}{length1}\PYG{p}{),} \PYG{n}{randrange}\PYG{p}{(}\PYG{n}{length2}\PYG{p}{))} \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{nb\PYGZus{}couples}\PYG{p}{)]}
+    \PYG{n}{idx} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{argmin}\PYG{p}{([}\PYG{n}{distance\PYGZus{}euclidienne}\PYG{p}{(}\PYG{n}{path1}\PYG{p}{[}\PYG{n}{i}\PYG{p}{],} \PYG{n}{path2}\PYG{p}{[}\PYG{n}{j}\PYG{p}{])} \PYG{k}{for} \PYG{p}{(}\PYG{n}{i}\PYG{p}{,} \PYG{n}{j}\PYG{p}{)} \PYG{o+ow}{in} \PYG{n}{indices}\PYG{p}{])}
+    \PYG{n}{i\PYGZus{}merge}\PYG{p}{,} \PYG{n}{j\PYGZus{}merge} \PYG{o}{=} \PYG{n}{indices}\PYG{p}{[}\PYG{n}{idx}\PYG{p}{]}
+
+    \PYG{c+c1}{\PYGZsh{} on enlève potentiellement le point de jointure s\PYGZsq{}il est exactement le même}
+    \PYG{k}{if} \PYG{n}{path1}\PYG{p}{[}\PYG{n}{i\PYGZus{}merge}\PYG{p}{]} \PYG{o}{==} \PYG{n}{path2}\PYG{p}{[}\PYG{n}{j\PYGZus{}merge}\PYG{p}{]:}
+        \PYG{k}{return} \PYG{n}{path1}\PYG{p}{[:}\PYG{n}{i\PYGZus{}merge}\PYG{p}{]}\PYG{o}{+}\PYG{n}{path2}\PYG{p}{[}\PYG{n}{j\PYGZus{}merge}\PYG{p}{:]}
+    \PYG{k}{return} \PYG{n}{path1}\PYG{p}{[:}\PYG{n}{i\PYGZus{}merge}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{+}\PYG{n}{path2}\PYG{p}{[}\PYG{n}{j\PYGZus{}merge}\PYG{p}{:]}
+
+\PYG{c+c1}{\PYGZsh{}\PYGZsh{}\PYGZsh{} operations de mutations}
+\PYG{k}{def} \PYG{n+nf}{mut\PYGZus{}add}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{path}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Ajoute un point au milieu de deux points plutôt eloignes\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{delta} \PYG{o}{=} \PYG{p}{[(}\PYG{n}{i}\PYG{p}{,} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{distance\PYGZus{}ortho}\PYG{p}{(}\PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{][}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{][}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{p}{][}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{p}{][}\PYG{l+m+mi}{1}\PYG{p}{]))}
+             \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)]}
+    \PYG{n}{delta}\PYG{o}{.}\PYG{n}{sort}\PYG{p}{(}\PYG{n}{reverse}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{,} \PYG{n}{key}\PYG{o}{=}\PYG{k}{lambda} \PYG{n}{t}\PYG{p}{:}\PYG{n}{t}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{])}
+    
+    \PYG{n}{idx\PYGZus{}insert} \PYG{o}{=} \PYG{n}{delta}\PYG{p}{[}\PYG{n}{np}\PYG{o}{.}\PYG{n}{random}\PYG{o}{.}\PYG{n}{choice}\PYG{p}{(}\PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{delta}\PYG{p}{))),}
+                                        \PYG{n}{p}\PYG{o}{=}\PYG{n}{distribution}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{delta}\PYG{p}{),} \PYG{n}{sp}\PYG{o}{=}\PYG{l+m+mi}{2}\PYG{p}{))][}\PYG{l+m+mi}{0}\PYG{p}{]}
+    \PYG{n}{x\PYGZus{}prev}\PYG{p}{,} \PYG{n}{y\PYGZus{}prev} \PYG{o}{=} \PYG{n}{path}\PYG{p}{[}\PYG{n}{idx\PYGZus{}insert}\PYG{p}{]}
+    \PYG{n}{x\PYGZus{}next}\PYG{p}{,} \PYG{n}{y\PYGZus{}next} \PYG{o}{=} \PYG{n}{path}\PYG{p}{[}\PYG{n}{idx\PYGZus{}insert}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{]}
+    \PYG{n}{new\PYGZus{}point} \PYG{o}{=} \PYG{p}{(}\PYG{n+nb}{int}\PYG{p}{((}\PYG{n}{x\PYGZus{}prev}\PYG{o}{+}\PYG{n}{x\PYGZus{}next}\PYG{p}{)}\PYG{o}{/}\PYG{l+m+mi}{2}\PYG{p}{),} \PYG{n+nb}{int}\PYG{p}{((}\PYG{n}{y\PYGZus{}prev}\PYG{o}{+}\PYG{n}{y\PYGZus{}next}\PYG{p}{)}\PYG{o}{/}\PYG{l+m+mi}{2}\PYG{p}{))}
+    \PYG{k}{while} \PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{new\PYGZus{}point}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{new\PYGZus{}point}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{!=} \PYG{l+m+mi}{1}\PYG{p}{):}
+        \PYG{n}{idx\PYGZus{}insert} \PYG{o}{=} \PYG{n}{delta}\PYG{p}{[}\PYG{n}{np}\PYG{o}{.}\PYG{n}{random}\PYG{o}{.}\PYG{n}{choice}\PYG{p}{(}\PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{delta}\PYG{p}{))),}
+                                            \PYG{n}{p}\PYG{o}{=}\PYG{n}{distribution}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{delta}\PYG{p}{),} \PYG{n}{sp}\PYG{o}{=}\PYG{l+m+mi}{2}\PYG{p}{))][}\PYG{l+m+mi}{0}\PYG{p}{]}
+        \PYG{n}{x\PYGZus{}prev}\PYG{p}{,} \PYG{n}{y\PYGZus{}prev} \PYG{o}{=} \PYG{n}{path}\PYG{p}{[}\PYG{n}{idx\PYGZus{}insert}\PYG{p}{]}
+        \PYG{n}{x\PYGZus{}next}\PYG{p}{,} \PYG{n}{y\PYGZus{}next} \PYG{o}{=} \PYG{n}{path}\PYG{p}{[}\PYG{n}{idx\PYGZus{}insert}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{]}
+        \PYG{n}{new\PYGZus{}point} \PYG{o}{=} \PYG{p}{(}\PYG{n+nb}{int}\PYG{p}{((}\PYG{n}{x\PYGZus{}prev}\PYG{o}{+}\PYG{n}{x\PYGZus{}next}\PYG{p}{)}\PYG{o}{/}\PYG{l+m+mi}{2}\PYG{p}{),} \PYG{n+nb}{int}\PYG{p}{((}\PYG{n}{y\PYGZus{}prev}\PYG{o}{+}\PYG{n}{y\PYGZus{}next}\PYG{p}{)}\PYG{o}{/}\PYG{l+m+mi}{2}\PYG{p}{))}
+
+    \PYG{n}{new\PYGZus{}path} \PYG{o}{=} \PYG{n}{path}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{()}
+    \PYG{n}{new\PYGZus{}path}\PYG{o}{.}\PYG{n}{insert}\PYG{p}{(}\PYG{n}{idx\PYGZus{}insert}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{new\PYGZus{}point}\PYG{p}{)}
+    
+    \PYG{k}{return} \PYG{n}{new\PYGZus{}path}
+
+\PYG{k}{def} \PYG{n+nf}{mut\PYGZus{}del}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{path}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Supprime un point aleatoirement (sauf debut et fin)\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{idx} \PYG{o}{=} \PYG{n}{randrange}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}
+    \PYG{n}{new\PYGZus{}path} \PYG{o}{=} \PYG{n}{path}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{()}
+    \PYG{n}{new\PYGZus{}path}\PYG{o}{.}\PYG{n}{pop}\PYG{p}{(}\PYG{n}{idx}\PYG{p}{)}
+
+    \PYG{k}{return} \PYG{n}{new\PYGZus{}path}
+
+\PYG{k}{def} \PYG{n+nf}{mut\PYGZus{}angle}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{path}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Supprime le point qui forme le plus grand angle du chemin\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{new\PYGZus{}path} \PYG{o}{=} \PYG{n}{path}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{()}
+    \PYG{n}{angle\PYGZus{}min} \PYG{o}{=} \PYG{l+m+mi}{180}
+    \PYG{n}{idx} \PYG{o}{=} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}
+
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}\PYG{p}{):}
+        \PYG{n}{angle} \PYG{o}{=} \PYG{n}{angle\PYGZus{}entre\PYGZus{}points}\PYG{p}{(}\PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{p}{],} \PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{path}\PYG{p}{[}\PYG{n}{i}\PYG{o}{+}\PYG{l+m+mi}{2}\PYG{p}{])}\PYG{o}{*}\PYG{l+m+mi}{180}\PYG{o}{/}\PYG{n}{np}\PYG{o}{.}\PYG{n}{pi}
+        \PYG{k}{if} \PYG{n}{angle} \PYG{o}{\PYGZlt{}} \PYG{n}{angle\PYGZus{}min}\PYG{p}{:}
+            \PYG{n}{idx} \PYG{o}{=} \PYG{n}{i}\PYG{o}{+}\PYG{l+m+mi}{1}
+            \PYG{n}{angle\PYGZus{}min} \PYG{o}{=} \PYG{n}{angle}
+    
+    \PYG{n}{new\PYGZus{}path}\PYG{o}{.}\PYG{n}{pop}\PYG{p}{(}\PYG{n}{idx}\PYG{p}{)}
+    \PYG{k}{return} \PYG{n}{new\PYGZus{}path}
+    
+\PYG{k}{def} \PYG{n+nf}{mut\PYGZus{}edit}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{path}\PYG{p}{,} \PYG{n}{spread}\PYG{o}{=}\PYG{l+m+mi}{8}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Modifie aleatoirement les coordonnees d\PYGZsq{}un point du chemin\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{new\PYGZus{}path} \PYG{o}{=} \PYG{n}{path}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{()}
+    
+    \PYG{n}{idx} \PYG{o}{=} \PYG{n}{randrange}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}
+    \PYG{n}{x}\PYG{p}{,} \PYG{n}{y} \PYG{o}{=} \PYG{n}{path}\PYG{p}{[}\PYG{n}{idx}\PYG{p}{]}
+    \PYG{n}{new\PYGZus{}x} \PYG{o}{=} \PYG{n}{randint}\PYG{p}{(}\PYG{n+nb}{max}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{x}\PYG{o}{\PYGZhy{}}\PYG{n}{spread}\PYG{p}{),} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{x}\PYG{o}{+}\PYG{n}{spread}\PYG{p}{))}
+    \PYG{n}{new\PYGZus{}y} \PYG{o}{=} \PYG{n}{randint}\PYG{p}{(}\PYG{n+nb}{max}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{y}\PYG{o}{\PYGZhy{}}\PYG{n}{spread}\PYG{p}{),} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{y}\PYG{o}{+}\PYG{n}{spread}\PYG{p}{))}
+    \PYG{k}{while} \PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{new\PYGZus{}y}\PYG{p}{][}\PYG{n}{new\PYGZus{}x}\PYG{p}{]} \PYG{o}{!=} \PYG{l+m+mi}{1}\PYG{p}{):}
+        \PYG{n}{idx} \PYG{o}{=} \PYG{n}{randrange}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}
+        \PYG{n}{x}\PYG{p}{,} \PYG{n}{y} \PYG{o}{=} \PYG{n}{path}\PYG{p}{[}\PYG{n}{idx}\PYG{p}{]}
+        \PYG{n}{new\PYGZus{}x} \PYG{o}{=} \PYG{n}{randint}\PYG{p}{(}\PYG{n+nb}{max}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{x}\PYG{o}{\PYGZhy{}}\PYG{n}{spread}\PYG{p}{),} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{x}\PYG{o}{+}\PYG{n}{spread}\PYG{p}{))}
+        \PYG{n}{new\PYGZus{}y} \PYG{o}{=} \PYG{n}{randint}\PYG{p}{(}\PYG{n+nb}{max}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{y}\PYG{o}{\PYGZhy{}}\PYG{n}{spread}\PYG{p}{),} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{y}\PYG{o}{+}\PYG{n}{spread}\PYG{p}{))}
+    
+    \PYG{n}{new\PYGZus{}path}\PYG{p}{[}\PYG{n}{idx}\PYG{p}{]} \PYG{o}{=} \PYG{p}{(}\PYG{n}{new\PYGZus{}x}\PYG{p}{,} \PYG{n}{new\PYGZus{}y}\PYG{p}{)}
+    \PYG{k}{return} \PYG{n}{new\PYGZus{}path}
+
+\PYG{k}{def} \PYG{n+nf}{repair}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{path}\PYG{p}{,} \PYG{n}{res}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Permet de rajouter des points au chemin si sa resolution n\PYGZsq{}est pas assez precise\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{new\PYGZus{}path} \PYG{o}{=} \PYG{n}{path}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{()}
+    \PYG{n}{j} \PYG{o}{=} \PYG{l+m+mi}{0}
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{):}
+        \PYG{k}{if} \PYG{n}{distance\PYGZus{}manhattan}\PYG{p}{(}\PYG{n}{new\PYGZus{}path}\PYG{p}{[}\PYG{n}{j}\PYG{p}{],} \PYG{n}{new\PYGZus{}path}\PYG{p}{[}\PYG{n}{j}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{])} \PYG{o}{\PYGZgt{}} \PYG{n}{res}\PYG{p}{:}
+            \PYG{n}{raccordement} \PYG{o}{=} \PYG{n}{gen\PYGZus{}path\PYGZus{}discret}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{new\PYGZus{}path}\PYG{p}{[}\PYG{n}{j}\PYG{p}{][}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{new\PYGZus{}path}\PYG{p}{[}\PYG{n}{j}\PYG{p}{][}\PYG{l+m+mi}{1}\PYG{p}{],}
+                                            \PYG{n}{new\PYGZus{}path}\PYG{p}{[}\PYG{n}{j}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{][}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{new\PYGZus{}path}\PYG{p}{[}\PYG{n}{j}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{][}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{res}\PYG{p}{)}
+            \PYG{n}{new\PYGZus{}path}\PYG{p}{[}\PYG{n}{j}\PYG{p}{:}\PYG{n}{j}\PYG{o}{+}\PYG{l+m+mi}{2}\PYG{p}{]} \PYG{o}{=} \PYG{n}{raccordement}
+            \PYG{n}{j} \PYG{o}{+=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{raccordement}\PYG{p}{)}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{2}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n}{j} \PYG{o}{+=} \PYG{l+m+mi}{1}
+    
+    \PYG{k}{return} \PYG{n}{new\PYGZus{}path}
+
+\PYG{c+c1}{\PYGZsh{}\PYGZsh{}\PYGZsh{} execution de l\PYGZsq{}algorithme}
+\PYG{k}{def} \PYG{n+nf}{iteration}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{pop}\PYG{p}{,} \PYG{n}{scores}\PYG{p}{,} \PYG{n}{param}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Calcule une iteration et renvoie la population triee\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{nb\PYGZus{}indiv} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{pop}\PYG{p}{)}
+    \PYG{n}{nb\PYGZus{}elite\PYGZus{}selection} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{nb\PYGZus{}indiv}\PYG{o}{*}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}elite\PYGZhy{}selection\PYGZdq{}}\PYG{p}{])}
+    \PYG{n}{nb\PYGZus{}quadratic\PYGZus{}selection} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{nb\PYGZus{}indiv}\PYG{o}{*}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}quadratic\PYGZhy{}selection\PYGZdq{}}\PYG{p}{])}
+
+    \PYG{n}{new\PYGZus{}pop} \PYG{o}{=} \PYG{n}{pop}\PYG{p}{[:}\PYG{n}{nb\PYGZus{}elite\PYGZus{}selection}\PYG{p}{]}
+    \PYG{n}{new\PYGZus{}scores} \PYG{o}{=} \PYG{n}{scores}\PYG{p}{[:}\PYG{n}{nb\PYGZus{}elite\PYGZus{}selection}\PYG{p}{]}
+    \PYG{n}{idxs\PYGZus{}selected} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{random}\PYG{o}{.}\PYG{n}{choice}\PYG{p}{(}\PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{nb\PYGZus{}elite\PYGZus{}selection}\PYG{p}{,} \PYG{n}{nb\PYGZus{}indiv}\PYG{p}{)),}
+                                     \PYG{n}{nb\PYGZus{}quadratic\PYGZus{}selection}\PYG{p}{,}
+                                     \PYG{n}{replace}\PYG{o}{=}\PYG{k+kc}{False}\PYG{p}{,}
+                                     \PYG{n}{p}\PYG{o}{=}\PYG{n}{distribution}\PYG{p}{(}\PYG{n}{nb\PYGZus{}indiv}\PYG{o}{\PYGZhy{}}\PYG{n}{nb\PYGZus{}elite\PYGZus{}selection}\PYG{p}{))}
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n}{idxs\PYGZus{}selected}\PYG{p}{:}
+        \PYG{n}{new\PYGZus{}pop}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{])}
+        \PYG{n}{new\PYGZus{}scores}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{scores}\PYG{p}{[}\PYG{n}{i}\PYG{p}{])}
+    
+    \PYG{k}{while} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{new\PYGZus{}pop}\PYG{p}{)} \PYG{o}{!=} \PYG{n}{nb\PYGZus{}indiv}\PYG{p}{:}
+        \PYG{n}{i}\PYG{p}{,} \PYG{n}{j} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{random}\PYG{o}{.}\PYG{n}{choice}\PYG{p}{(}\PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{nb\PYGZus{}elite\PYGZus{}selection}\PYG{o}{+}\PYG{n}{nb\PYGZus{}quadratic\PYGZus{}selection}\PYG{p}{)),}
+                                \PYG{l+m+mi}{2}\PYG{p}{,}
+                                \PYG{n}{replace}\PYG{o}{=}\PYG{k+kc}{False}\PYG{p}{)}
+        
+        \PYG{k}{try}\PYG{p}{:}
+            \PYG{n}{new\PYGZus{}indiv} \PYG{o}{=} \PYG{n}{repair}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{cross\PYGZus{}over}\PYG{p}{(}\PYG{n}{pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{],} \PYG{n}{pop}\PYG{p}{[}\PYG{n}{j}\PYG{p}{]),} \PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}resolution\PYGZdq{}}\PYG{p}{])}
+        \PYG{k}{except}\PYG{p}{:}
+            \PYG{k}{continue}
+
+        \PYG{n}{new\PYGZus{}pop}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{new\PYGZus{}indiv}\PYG{p}{)}
+    
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n}{np}\PYG{o}{.}\PYG{n}{random}\PYG{o}{.}\PYG{n}{choice}\PYG{p}{(}\PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{new\PYGZus{}pop}\PYG{p}{))),} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{nb\PYGZus{}indiv}\PYG{o}{*}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}add\PYGZdq{}}\PYG{p}{])):}
+        \PYG{n}{new\PYGZus{}pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{=} \PYG{n}{mut\PYGZus{}add}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{new\PYGZus{}pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{])}
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n}{np}\PYG{o}{.}\PYG{n}{random}\PYG{o}{.}\PYG{n}{choice}\PYG{p}{(}\PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{new\PYGZus{}pop}\PYG{p}{))),} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{nb\PYGZus{}indiv}\PYG{o}{*}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}edit\PYGZdq{}}\PYG{p}{])):}
+        \PYG{k}{try}\PYG{p}{:}
+            \PYG{n}{new\PYGZus{}pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{=} \PYG{n}{repair}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{mut\PYGZus{}edit}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{new\PYGZus{}pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{],} \PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}spread\PYGZhy{}edit\PYGZdq{}}\PYG{p}{]),}
+                                \PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}resolution\PYGZdq{}}\PYG{p}{])}
+        \PYG{k}{except}\PYG{p}{:}
+            \PYG{k}{pass}
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n}{np}\PYG{o}{.}\PYG{n}{random}\PYG{o}{.}\PYG{n}{choice}\PYG{p}{(}\PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{new\PYGZus{}pop}\PYG{p}{))),} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{nb\PYGZus{}indiv}\PYG{o}{*}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}angle\PYGZdq{}}\PYG{p}{])):}
+        \PYG{k}{try}\PYG{p}{:}
+            \PYG{n}{new\PYGZus{}pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{=} \PYG{n}{repair}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{mut\PYGZus{}angle}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{new\PYGZus{}pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]),} \PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}resolution\PYGZdq{}}\PYG{p}{])}
+        \PYG{k}{except}\PYG{p}{:}
+            \PYG{k}{pass}
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n}{np}\PYG{o}{.}\PYG{n}{random}\PYG{o}{.}\PYG{n}{choice}\PYG{p}{(}\PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{new\PYGZus{}pop}\PYG{p}{))),} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{nb\PYGZus{}indiv}\PYG{o}{*}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}del\PYGZdq{}}\PYG{p}{])):}
+        \PYG{k}{try}\PYG{p}{:}
+            \PYG{n}{new\PYGZus{}pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{=} \PYG{n}{repair}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{mut\PYGZus{}del}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{new\PYGZus{}pop}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]),} \PYG{n}{param}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}resolution\PYGZdq{}}\PYG{p}{])}
+        \PYG{k}{except}\PYG{p}{:}
+            \PYG{k}{pass}
+
+    \PYG{n}{new\PYGZus{}scores} \PYG{o}{=} \PYG{p}{[}\PYG{n}{evaluate}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{indiv}\PYG{p}{)} \PYG{k}{for} \PYG{n}{indiv} \PYG{o+ow}{in} \PYG{n}{new\PYGZus{}pop}\PYG{p}{]}
+    
+    \PYG{k}{return} \PYG{n}{sort\PYGZus{}pop}\PYG{p}{(}\PYG{n}{new\PYGZus{}pop}\PYG{p}{,} \PYG{n}{new\PYGZus{}scores}\PYG{p}{)}
+
+\PYG{k}{def} \PYG{n+nf}{run}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{x\PYGZus{}start}\PYG{p}{,} \PYG{n}{y\PYGZus{}start}\PYG{p}{,} \PYG{n}{x\PYGZus{}end}\PYG{p}{,} \PYG{n}{y\PYGZus{}end}\PYG{p}{,} \PYG{n}{param}\PYG{p}{):}
+\PYG{+w}{    }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Algorithme genetique\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+    \PYG{n}{p} \PYG{o}{=} \PYG{n}{param}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{()} \PYG{c+c1}{\PYGZsh{} copie des paramètres}
+    \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Sz }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{p}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}size\PYGZsq{}}\PYG{p}{]}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ pour }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}nb\PYGZhy{}iter\PYGZsq{}}\PYG{p}{]}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ iterations (add : }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}freq\PYGZhy{}add\PYGZsq{}}\PYG{p}{]}\PYG{o}{*}\PYG{l+m+mi}{100}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZpc{} del : }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}freq\PYGZhy{}del\PYGZsq{}}\PYG{p}{]}\PYG{o}{*}\PYG{l+m+mi}{100}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZpc{} edit : }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}freq\PYGZhy{}edit\PYGZsq{}}\PYG{p}{]}\PYG{o}{*}\PYG{l+m+mi}{100}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZpc{} angle : }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{param}\PYG{p}{[}\PYG{l+s+s1}{\PYGZsq{}freq\PYGZhy{}angle\PYGZsq{}}\PYG{p}{]}\PYG{o}{*}\PYG{l+m+mi}{100}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZpc{})\PYGZdq{}}\PYG{p}{)}
+    \PYG{n}{start\PYGZus{}time} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{()}
+
+    \PYG{c+c1}{\PYGZsh{} population initiale}
+    \PYG{n}{path} \PYG{o}{=} \PYG{n}{gen\PYGZus{}path\PYGZus{}discret}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{x\PYGZus{}start}\PYG{p}{,} \PYG{n}{y\PYGZus{}start}\PYG{p}{,} \PYG{n}{x\PYGZus{}end}\PYG{p}{,} \PYG{n}{y\PYGZus{}end}\PYG{p}{,} \PYG{n}{p}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}resolution\PYGZdq{}}\PYG{p}{])}
+    \PYG{n}{pop}\PYG{p}{,} \PYG{n}{scores} \PYG{o}{=} \PYG{n}{gen\PYGZus{}init\PYGZus{}pop}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{path}\PYG{p}{,} \PYG{n}{p}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}init\PYGZhy{}spread\PYGZdq{}}\PYG{p}{],} \PYG{n}{p}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}size\PYGZdq{}}\PYG{p}{])}
+    \PYG{n}{best\PYGZus{}indiv} \PYG{o}{=} \PYG{p}{[}\PYG{n}{pop}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]}
+    \PYG{n}{best\PYGZus{}score} \PYG{o}{=} \PYG{p}{[}\PYG{n}{scores}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]}
+    \PYG{n}{i} \PYG{o}{=} \PYG{l+m+mi}{0}
+
+    \PYG{k}{while} \PYG{n}{i} \PYG{o}{\PYGZlt{}} \PYG{n}{p}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}nb\PYGZhy{}iter\PYGZdq{}}\PYG{p}{]:}
+        \PYG{n}{i} \PYG{o}{+=} \PYG{l+m+mi}{1}
+
+        \PYG{k}{if} \PYG{n}{i}\PYG{o}{==}\PYG{l+m+mi}{100}\PYG{p}{:} \PYG{c+c1}{\PYGZsh{} on augmente la frequence des mutations à partir de la 100e iteration}
+            \PYG{n}{p}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}add\PYGZdq{}}\PYG{p}{]} \PYG{o}{*=} \PYG{l+m+mi}{3}
+            \PYG{n}{p}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}edit\PYGZdq{}}\PYG{p}{]} \PYG{o}{*=} \PYG{l+m+mi}{3}
+            \PYG{n}{p}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}angle\PYGZdq{}}\PYG{p}{]} \PYG{o}{*=} \PYG{l+m+mi}{3}
+            \PYG{n}{p}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}del\PYGZdq{}}\PYG{p}{]} \PYG{o}{*=} \PYG{l+m+mi}{3}
+
+        \PYG{n}{pop}\PYG{p}{,} \PYG{n}{scores} \PYG{o}{=} \PYG{n}{iteration}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{pop}\PYG{p}{,} \PYG{n}{scores}\PYG{p}{,} \PYG{n}{p}\PYG{p}{)}
+        \PYG{n}{best\PYGZus{}indiv}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{pop}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{])}
+        \PYG{n}{best\PYGZus{}score}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{scores}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{])}
+        
+        \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Iteration : }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{i}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{scores}\PYG{p}{[:}\PYG{l+m+mi}{10}\PYG{p}{]}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ (unique : }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n+nb}{set}\PYG{p}{(}\PYG{n}{scores}\PYG{p}{))}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{)\PYGZdq{}}\PYG{p}{)}
+
+    \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Temps d\PYGZsq{}execution : }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{()}\PYG{o}{\PYGZhy{}}\PYG{n}{start\PYGZus{}time}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{s\PYGZdq{}}\PYG{p}{)}
+    
+    \PYG{k}{return} \PYG{n}{best\PYGZus{}indiv}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{best\PYGZus{}score}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{best\PYGZus{}score}
+\end{Verbatim}

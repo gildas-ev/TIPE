@@ -1,0 +1,118 @@
+\documentclass{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks = true,
+            linkcolor = blue,
+            urlcolor  = blue,
+            citecolor = blue,
+            anchorcolor = blue]{hyperref}
+
+\usepackage[parfill]{parskip}
+\setlength{\parskip}{5pt} %plus 1 minus 1}
+\setlength{\parindent}{30pt}
+\usepackage{titlesec}
+\usepackage{pifont}
+\usepackage{amssymb}
+
+\usepackage{libertine} %A font that actually contains many IPA symbols. This is the font you see in the preview to the right.
+
+
+
+%Changes the \maketitle command to be smaller and take up less space on a page. 
+\makeatletter         
+\def\@maketitle{   % custom maketitle 
+\noindent {\Large \bfseries \color{black} \@title}  \\ \hrule \noindent \@author \\ \@date  
+}
+
+%The code below will draw a circle around a piece of text. This is very useful for drawing attention to a word in a data example. use the command \circled{text} where the argument (`text' here) is what you want to be circled. This is illustrated in the Quick Reference Guide and the Paper Template. We do not know the provenance of this handy command so if the person who wrote this wants credit just let us know.
+
+\usepackage{tikz}
+
+\newcommand{\circled}[1]{\begin{tikzpicture}[baseline=(word.base)]
+\node[draw, rounded corners, text height=8pt, text depth=2pt, inner sep=2pt, outer sep=0pt, use as bounding box] (word) {#1};
+\end{tikzpicture}
+}
+
+\title{Carnet de bord TIPE}
+\author{Gildas EVANO-VAUTRIN}
+\date{\today} 
+
+\begin{document}
+
+\maketitle
+
+\noindent \circled{28/02/2023 Mardi}
+Idée de sujet pendant les vacances. Comment déterminer la route optimale en régate ?
+
+Livre \textbf{Météo locale et stratégie, Jean-Yves Bernot}
+
+Discrétisation du plan d'eau : \url{https://www.researchgate.net/publication/344514510_Sailing_Route_Planning_Method_Considering_Various_User_Categories}
+
+Première piste : \url{http://www.fast.u-psud.fr/~rabaud/Articles/Optimal_routing.pdf}
+
+Diagramme de vitesse : \url{https://jieter.github.io/orc-data/site/}
+
+Carte des océans : \url{http://openseamap.org/index.php?id=31&L=3}
+ou \url{https://www.gebco.net/data_and_products/gridded_bathymetry_data/}
+
+\noindent \circled{01/03/2023 Mercredi}
+Approfondissement méthode isochrones \url{https://www.researchgate.net/publication/238194267_ADOPTED_ISOCHRONE_METHOD_IMPROVING_SHIP_SAFETY_IN_WEATHER_ROUTING_WITH_EVOLUTIONARY_APPROACH}
+
+\noindent \circled{03/03/2023 Vendredi} Chercheur sur le sujet \url{https://www.researchgate.net/profile/Marcin-Zyczkowski-2}
+
+\noindent \circled{05/04/2023 Mercredi} Discrétisation du plan d'eau
+
+Sources bases de données météo : \url{https://www.researchgate.net/publication/338542021_Review_of_Weather_Forecast_Services_for_Ship_Routing_Purposes}
+
+Base de données ERA5 : \url{https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-single-levels?tab=overview}
+
+\noindent \circled{06/04/2023 Jeudi} Installation des dépendances. Lecture du fichier GRIB de la dataset era5. Animation matplotlib du champ de vecteurs du vent
+
+\noindent \circled{19/04/2023 Mercredi} Fonctions auxilaires pour la correspondance spatiale entre ERA5 et le plan d'eau, vecteur vitesse à t donné, angle d'attaque
+
+\noindent \circled{22/04/2023 Samedi} Base de données polaires \url{https://www.seapilot.com/features/download-polar-files/} et visualisation d'une polaire
+
+\noindent \circled{28/04/2023 Vendredi} Implementation dijkstra fonctionnelle
+
+\noindent \circled{03/05/2023 Mercredi} Reorganisation du code anciennement spaghetti, pour une utilisation des objets et la séparation en différents fichiers
+
+\noindent \circled{07/05/2023 Dimanche} Visualisation d'un chemin/isochrones. Test probant sur un lorient-brest avec fastseas (12H30 pour fastsea et 14H16, trajectoire similaire).
+ERA5 forecast docu : \url{https://confluence.ecmwf.int/display/DAC/ECMWF+open+data%3A+real-time+forecasts} 
+
+\noindent \circled{25/06/2023 Samedi} Vérification du code et corrections. Visualations 3D. Implémentation A*
+
+\noindent \circled{14/09/2023 Jeudi} Quelques articles sur les algorithmes génétiques appliqués au problème :
+\begin{itemize}
+    \item \url{https://link.springer.com/article/10.1007/s10732-020-09449-7} Génération de plusieurs routes à partir d'une route de référence (potentiellement par A* sur une résolution réduite)
+    \item \url{https://www.mdpi.com/2077-1312/9/4/357} Opérations de crossover/mutations "simples" décrites 
+    \item \url{https://www.ej-eng.org/index.php/ejeng/article/view/3061} \textit{Turn point sorting} pour tirer une route d'un ensemble de points
+\end{itemize}
+
+\noindent \circled{29/10/2023 Dimanche} Code pour générer une population de chemins à partir d'un chemin initial, et opération de cross-over.
+Rapidement la population devient un seul et même individu : besoin d'opérations de mutation, revoir les distributions de probabilités pour choisir les individus sélectionnés et les points de jonctions lors du cross-over.
+Tester de lancer plusieurs populations initiales avec des paramètres de convergence rapide.
+
+\noindent \circled{02/11/2023 Jeudi} Recherche sur des moyens de sélection : \url{https://en.wikipedia.org/wiki/Selection_(genetic_algorithm)#Rank_Selection}
+Implémentation mutations simplistes : ajouter un point médian entre deux points, modifier un point aléatoirement.
+Correction de la fonction crossover pour toujours avoir un nombre de points suffisant
+
+\noindent \circled{02/12/2023 Samedi} Preuve A* \url{https://perso.liris.cnrs.fr/pierre-edouard.portier/teaching_2014_2015/ia/astar/astar.html#sec-5-3}. Début rédaction MCOT
+
+\noindent \circled{16/02/2024 Vendredi} Premiers tests sur des transat avec un facteur 50 de réduction avec un Pogo 40. Durée cohérente. \url{https://carto-prod.routedurhum.com/fr/index.html?from=geovoile}. Article sur les méthodes de sélection \url{https://medium.datadriveninvestor.com/genetic-algorithms-selection-5634cfc45d78}
+
+\noindent \circled{16/03/2024 Samedi} Date conditions difficiles route du rhum 22 au 29 juillet 2019. Génération d'un chemin récursivement pour fournir un premier individu à l'algorithme génétique. Correction du A* pour ne pas passer sur une zone non navigable
+
+\noindent \circled{23/03/2024 Samedi} Debug de la fonction pour générer un chemin initial. Implémentation carte interactive \url{https://towardsdatascience.com/visualizing-routes-on-interactive-maps-with-python-part-1-44f8d25d0761}
+
+\noindent \circled{21/04/2024 Dimanche} Reimplémentation de la fonction récursive pour générer le chemin initial (manipulation de coordonnées à abscisses/ordonnées) pour assurer une résolution minimale du chemin. Mutation pour supprimer l'angle le plus serré. Premiers tests du GA à peu près concluants.
+Il faut optimiser le calcul des itérations en implémentant avec numpy pour tester l'influence des paramètres de façon systématique (100 itérations 100 indiv bzh : 125s)
+
+\noindent \circled{25/04/2024 Jeudi} Optimisation du temps de calcul d'une itération par un facteur 10
+- évite des appels doublons à \textit{evaluate}
+- recopie les données météo dans des tableaux numpy pour éviter de passer par la dataset xarray qui est très lente à lire car doit être chargée
+- reimplémentation de la fonction crossover pour ne pas calculer toutes les distances deux à deux et faire beaucoup moins d'appels à \textit{distance\_euclidienne}
+- cast en int plus performant que le \textit{np.round}
+
+\noindent \circled{30/04/2024 Mardi} Augmenter le pct de mutations au bout d'un certain temps. Tests pour déterminer les paramètres opti. Trouver des polaires plus récentes pour comparer avec RDR2022
+
+\end{document}

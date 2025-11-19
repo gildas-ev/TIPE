@@ -1,0 +1,14 @@
+\babel@toc {french}{}\relax 
+\beamer@sectionintoc {1}{Modélisation}{3}{0}{1}
+\beamer@subsectionintoc {1}{1}{Bases de données}{3}{0}{1}
+\beamer@subsectionintoc {1}{2}{Polaire de vitesse}{10}{0}{1}
+\beamer@sectionintoc {2}{Parcours de graphe}{11}{0}{2}
+\beamer@subsectionintoc {2}{1}{Formalisation}{11}{0}{2}
+\beamer@subsectionintoc {2}{2}{Plus court chemin}{15}{0}{2}
+\beamer@sectionintoc {3}{Algorithme génétique}{17}{0}{3}
+\beamer@subsectionintoc {3}{1}{Principe général}{17}{0}{3}
+\beamer@subsectionintoc {3}{2}{Implémentation}{19}{0}{3}
+\beamer@sectionintoc {4}{Résultats et performances}{28}{0}{4}
+\beamer@subsectionintoc {4}{1}{Comparaison des performances}{28}{0}{4}
+\beamer@subsectionintoc {4}{2}{Cohérence}{29}{0}{4}
+\beamer@subsectionintoc {4}{3}{Conclusion}{30}{0}{4}

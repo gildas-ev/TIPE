@@ -1,0 +1,451 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{import} \PYG{n+nn}{time}
+\PYG{k+kn}{from} \PYG{n+nn}{heapq} \PYG{k+kn}{import} \PYG{o}{*}
+
+\PYG{k+kn}{import} \PYG{n+nn}{numpy} \PYG{k}{as} \PYG{n+nn}{np}
+\PYG{k+kn}{import} \PYG{n+nn}{xarray} \PYG{k}{as} \PYG{n+nn}{xr}
+\PYG{k+kn}{import} \PYG{n+nn}{netCDF4} \PYG{k}{as} \PYG{n+nn}{nc}
+\PYG{k+kn}{import} \PYG{n+nn}{folium}
+
+\PYG{k+kn}{import} \PYG{n+nn}{matplotlib.pyplot} \PYG{k}{as} \PYG{n+nn}{plt}
+\PYG{k+kn}{from} \PYG{n+nn}{matplotlib.ticker} \PYG{k+kn}{import} \PYG{n}{IndexLocator}
+\PYG{k+kn}{from} \PYG{n+nn}{matplotlib} \PYG{k+kn}{import} \PYG{n}{animation}
+
+\PYG{k+kn}{from} \PYG{n+nn}{tools} \PYG{k+kn}{import} \PYG{o}{*}
+
+\PYG{c+c1}{\PYGZsh{} directions (du, dv) du cadran sud\PYGZhy{}est}
+\PYG{n}{dir\PYGZus{}quarter} \PYG{o}{=} \PYG{p}{[(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{3}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{3}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{)]}
+\PYG{n}{dir\PYGZus{}check} \PYG{o}{=} \PYG{p}{[[(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{)],} \PYG{p}{[(}\PYG{l+m+mi}{3}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)],} \PYG{p}{[(}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{)],} \PYG{p}{[(}\PYG{l+m+mi}{3}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)],}
+             \PYG{p}{[(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)],} \PYG{p}{[(}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{)],} \PYG{p}{[(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)],} \PYG{p}{[(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{),} \PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{2}\PYG{p}{)]]}
+
+\PYG{n}{directions} \PYG{o}{=} \PYG{p}{[]}
+\PYG{n}{directions\PYGZus{}check} \PYG{o}{=} \PYG{p}{[]}
+
+\PYG{c+c1}{\PYGZsh{} ajoute les autres cadrans par rotation}
+\PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{dir\PYGZus{}quarter}\PYG{p}{)):}
+   \PYG{n}{du}\PYG{p}{,} \PYG{n}{dv} \PYG{o}{=} \PYG{n}{dir\PYGZus{}quarter}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]}
+   \PYG{n}{directions}\PYG{o}{.}\PYG{n}{append}\PYG{p}{((}\PYG{n}{du}\PYG{p}{,} \PYG{n}{dv}\PYG{p}{))}
+   \PYG{n}{directions\PYGZus{}check}\PYG{o}{.}\PYG{n}{append}\PYG{p}{([(}\PYG{n}{d}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{d}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{])} \PYG{k}{for} \PYG{n}{d} \PYG{o+ow}{in} \PYG{n}{dir\PYGZus{}check}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]])}
+   
+   \PYG{n}{directions}\PYG{o}{.}\PYG{n}{append}\PYG{p}{((}\PYG{o}{\PYGZhy{}}\PYG{n}{du}\PYG{p}{,} \PYG{n}{dv}\PYG{p}{))}
+   \PYG{n}{directions\PYGZus{}check}\PYG{o}{.}\PYG{n}{append}\PYG{p}{([(}\PYG{o}{\PYGZhy{}}\PYG{n}{d}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{d}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{])} \PYG{k}{for} \PYG{n}{d} \PYG{o+ow}{in} \PYG{n}{dir\PYGZus{}check}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]])}
+   
+   \PYG{n}{directions}\PYG{o}{.}\PYG{n}{append}\PYG{p}{((}\PYG{o}{\PYGZhy{}}\PYG{n}{du}\PYG{p}{,} \PYG{o}{\PYGZhy{}}\PYG{n}{dv}\PYG{p}{))}
+   \PYG{n}{directions\PYGZus{}check}\PYG{o}{.}\PYG{n}{append}\PYG{p}{([(}\PYG{o}{\PYGZhy{}}\PYG{n}{d}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{o}{\PYGZhy{}}\PYG{n}{d}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{])} \PYG{k}{for} \PYG{n}{d} \PYG{o+ow}{in} \PYG{n}{dir\PYGZus{}check}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]])}
+   
+   \PYG{n}{directions}\PYG{o}{.}\PYG{n}{append}\PYG{p}{((}\PYG{n}{du}\PYG{p}{,} \PYG{o}{\PYGZhy{}}\PYG{n}{dv}\PYG{p}{))}
+   \PYG{n}{directions\PYGZus{}check}\PYG{o}{.}\PYG{n}{append}\PYG{p}{([(}\PYG{n}{d}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{o}{\PYGZhy{}}\PYG{n}{d}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{])} \PYG{k}{for} \PYG{n}{d} \PYG{o+ow}{in} \PYG{n}{dir\PYGZus{}check}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]])}
+
+\PYG{k}{class} \PYG{n+nc}{Map}\PYG{p}{:}
+\PYG{+w}{   }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Gestion des grilles de données\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+
+   \PYG{k}{def} \PYG{n+nf+fm}{\PYGZus{}\PYGZus{}init\PYGZus{}\PYGZus{}}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{weather\PYGZus{}path}\PYG{p}{,} \PYG{n}{gebco\PYGZus{}path}\PYG{p}{,} \PYG{n}{facteur}\PYG{o}{=}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{offset}\PYG{o}{=}\PYG{l+m+mi}{0}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Charge les données météorologiques et bathymétriques.}
+\PYG{l+s+sd}{      Ces dernières sont réduites du facteur souhaité\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{load} \PYG{o}{=} \PYG{n}{xr}\PYG{o}{.}\PYG{n}{open\PYGZus{}dataset}\PYG{p}{(}\PYG{n}{weather\PYGZus{}path}\PYG{p}{,} \PYG{n}{engine}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}cfgrib\PYGZdq{}}\PYG{p}{)}
+      \PYG{n}{total\PYGZus{}time} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{(}\PYG{n}{load}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}u10\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{)[}\PYG{l+m+mi}{0}\PYG{p}{]}
+      \PYG{n}{load} \PYG{o}{=} \PYG{n}{load}\PYG{o}{.}\PYG{n}{tail}\PYG{p}{(}\PYG{n}{total\PYGZus{}time}\PYG{o}{\PYGZhy{}}\PYG{n}{offset}\PYG{p}{)}
+
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{TIMELINE} \PYG{o}{=} \PYG{n}{total\PYGZus{}time}\PYG{o}{\PYGZhy{}}\PYG{n}{offset}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset} \PYG{o}{=} \PYG{n}{load}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{o}{.}\PYG{n}{load}\PYG{p}{()}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset\PYGZus{}u10} \PYG{o}{=} \PYG{p}{[}\PYG{n}{load}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}u10\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{n}{hour}\PYG{p}{]}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{()} \PYG{k}{for} \PYG{n}{hour} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{TIMELINE}\PYG{p}{)]}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset\PYGZus{}v10} \PYG{o}{=} \PYG{p}{[}\PYG{n}{load}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}v10\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{n}{hour}\PYG{p}{]}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{()} \PYG{k}{for} \PYG{n}{hour} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{TIMELINE}\PYG{p}{)]}
+      
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{o}{.}\PYG{n}{coords}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}longitude\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MAX} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{o}{.}\PYG{n}{coords}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}longitude\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MIN} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{o}{.}\PYG{n}{coords}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}latitude\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{o}{.}\PYG{n}{coords}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}latitude\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}ERA5} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{o}{.}\PYG{n}{coords}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}longitude\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{)[}\PYG{l+m+mi}{0}\PYG{p}{]}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}ERA5} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{o}{.}\PYG{n}{coords}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}latitude\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{)[}\PYG{l+m+mi}{0}\PYG{p}{]}
+
+      \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Long/lat range :\PYGZdq{}}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MAX}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX}\PYG{p}{)}
+
+      \PYG{n}{depth} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{flipud}\PYG{p}{(}\PYG{n}{nc}\PYG{o}{.}\PYG{n}{Dataset}\PYG{p}{(}\PYG{n}{gebco\PYGZus{}path}\PYG{p}{)[}\PYG{l+s+s2}{\PYGZdq{}elevation\PYGZdq{}}\PYG{p}{])}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{FACTEUR} \PYG{o}{=} \PYG{n}{facteur}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NAV\PYGZus{}CELLSIZE} \PYG{o}{=} \PYG{n}{facteur}\PYG{o}{*}\PYG{l+m+mf}{0.004166666667}
+      \PYG{k}{if} \PYG{n}{facteur} \PYG{o}{!=} \PYG{l+m+mi}{1}\PYG{p}{:}
+         \PYG{n}{shape} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{(}\PYG{n}{depth}\PYG{p}{)}
+         \PYG{n}{shape\PYGZus{}shrink} \PYG{o}{=} \PYG{p}{(}\PYG{n}{shape}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{\PYGZhy{}}\PYG{p}{(}\PYG{n}{shape}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{\PYGZpc{}}\PYG{n}{facteur}\PYG{p}{),} \PYG{n}{shape}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{\PYGZhy{}}\PYG{p}{(}\PYG{n}{shape}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{\PYGZpc{}}\PYG{n}{facteur}\PYG{p}{))}
+         \PYG{n}{shape\PYGZus{}final} \PYG{o}{=} \PYG{p}{(}\PYG{n}{shape\PYGZus{}shrink}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{//}\PYG{n}{facteur}\PYG{p}{,} \PYG{n}{shape\PYGZus{}shrink}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{//}\PYG{n}{facteur}\PYG{p}{)}
+         \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Shape \PYGZdq{}}\PYG{p}{,} \PYG{n}{shape}\PYG{p}{,} \PYG{n}{shape\PYGZus{}shrink}\PYG{p}{,} \PYG{n}{shape\PYGZus{}final}\PYG{p}{)}
+         \PYG{n}{depth} \PYG{o}{=} \PYG{n}{depth}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{:}\PYG{n}{shape\PYGZus{}shrink}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{l+m+mi}{0}\PYG{p}{:}\PYG{n}{shape\PYGZus{}shrink}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]]}
+         \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable} \PYG{o}{=} \PYG{o}{\PYGZhy{}}\PYG{n}{np}\PYG{o}{.}\PYG{n}{sign}\PYG{p}{(}\PYG{n}{rebin}\PYG{p}{(}\PYG{n}{depth}\PYG{p}{,} \PYG{n}{shape\PYGZus{}final}\PYG{p}{))}
+      \PYG{k}{else}\PYG{p}{:}
+         \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable} \PYG{o}{=} \PYG{o}{\PYGZhy{}}\PYG{n}{np}\PYG{o}{.}\PYG{n}{sign}\PYG{p}{(}\PYG{n}{depth}\PYG{p}{)}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{)[}\PYG{l+m+mi}{1}\PYG{p}{]}
+      \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{)[}\PYG{l+m+mi}{0}\PYG{p}{]}
+   
+   \PYG{k}{def} \PYG{n+nf}{closest\PYGZus{}wind\PYGZus{}measure}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Retourne les coordonnées de la position ERA5 les plus proches de (x\PYGZus{}NAV, y\PYGZus{}NAV)\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{x\PYGZus{}ERA5} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{*}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}ERA5}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{o}{/}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{o}{+}\PYG{l+m+mf}{0.5}\PYG{p}{)}
+      \PYG{n}{y\PYGZus{}ERA5} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{y\PYGZus{}NAV}\PYG{o}{*}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}ERA5}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{o}{/}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{o}{+}\PYG{l+m+mf}{0.5}\PYG{p}{)}
+      \PYG{k}{return} \PYG{p}{(}\PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5}\PYG{p}{)}
+
+   \PYG{k}{def} \PYG{n+nf}{closest\PYGZus{}coord}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{long}\PYG{p}{,} \PYG{n}{lat}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Retourne les coordonnées (x\PYGZus{}NAV, y\PYGZus{}NAV) les plus proches de coordonnées sphériques\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{x\PYGZus{}NAV} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{((}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{o}{*}\PYG{p}{(}\PYG{n}{long}\PYG{o}{\PYGZhy{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN}\PYG{p}{)}\PYG{o}{/}
+                  \PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MAX}\PYG{o}{\PYGZhy{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN}\PYG{p}{)}\PYG{o}{+}\PYG{l+m+mf}{0.5}\PYG{p}{)}
+      \PYG{n}{y\PYGZus{}NAV} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{((}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{o}{*}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX}\PYG{o}{\PYGZhy{}}\PYG{n}{lat}\PYG{p}{)}\PYG{o}{/}
+                  \PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX}\PYG{o}{\PYGZhy{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MIN}\PYG{p}{)}\PYG{o}{+}\PYG{l+m+mf}{0.5}\PYG{p}{)}
+
+      \PYG{k}{return} \PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{)}
+
+   \PYG{k}{def} \PYG{n+nf}{uv\PYGZus{}wind}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{t}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Retourne les composantes UV du vent à l\PYGZsq{}instant t (secondes)}
+\PYG{l+s+sd}{      à la position (x\PYGZus{}ERA5, y\PYGZus{}ERA5)\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{hour} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{floor}\PYG{p}{(}\PYG{n}{t}\PYG{o}{/}\PYG{l+m+mi}{3600}\PYG{p}{))}
+      \PYG{k}{if} \PYG{n}{hour} \PYG{o}{\PYGZgt{}=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{TIMELINE}\PYG{p}{:}
+         \PYG{k}{raise} \PYG{n+ne}{Exception}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}La requête dépasse la plage de temps des données\PYGZdq{}}\PYG{p}{)}
+      \PYG{n}{u\PYGZus{}wind} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset\PYGZus{}u10}\PYG{p}{[}\PYG{n}{hour}\PYG{p}{][}\PYG{n}{y\PYGZus{}ERA5}\PYG{p}{][}\PYG{n}{x\PYGZus{}ERA5}\PYG{p}{]}
+      \PYG{n}{v\PYGZus{}wind} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset\PYGZus{}v10}\PYG{p}{[}\PYG{n}{hour}\PYG{p}{][}\PYG{n}{y\PYGZus{}ERA5}\PYG{p}{][}\PYG{n}{x\PYGZus{}ERA5}\PYG{p}{]}
+      
+      \PYG{k}{return} \PYG{p}{(}\PYG{n}{u\PYGZus{}wind}\PYG{p}{,} \PYG{n}{v\PYGZus{}wind}\PYG{p}{)}
+
+   \PYG{k}{def} \PYG{n+nf}{wind\PYGZus{}speed}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{t}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Retourne la vitesse du vent (m/s) à l\PYGZsq{}instant t (s) à la position (x\PYGZus{}ERA5, y\PYGZus{}ERA5)\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{uv} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{uv\PYGZus{}wind}\PYG{p}{(}\PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{t}\PYG{p}{)}
+      \PYG{k}{return} \PYG{n}{norme}\PYG{p}{(}\PYG{n}{uv}\PYG{p}{)}
+
+   \PYG{k}{def} \PYG{n+nf}{angle\PYGZus{}attaque}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{t}\PYG{p}{,} \PYG{n}{direction}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Retoure l\PYGZsq{}angle d\PYGZsq{}attaque (degré) formé par le bateau}
+\PYG{l+s+sd}{      sous une direction à l\PYGZsq{}instant t (s)\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{closest\PYGZus{}wind\PYGZus{}measure}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{)}
+      \PYG{n}{wind} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{uv\PYGZus{}wind}\PYG{p}{(}\PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{t}\PYG{p}{)}
+      \PYG{n}{norme\PYGZus{}wind} \PYG{o}{=} \PYG{n}{norme}\PYG{p}{(}\PYG{n}{wind}\PYG{p}{)}
+      \PYG{n}{norme\PYGZus{}direction} \PYG{o}{=} \PYG{n}{norme}\PYG{p}{(}\PYG{n}{direction}\PYG{p}{)}
+      \PYG{n}{produit\PYGZus{}scalaire} \PYG{o}{=} \PYG{n}{wind}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{*}\PYG{n}{direction}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{+}\PYG{n}{wind}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{*}\PYG{n}{direction}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}
+      \PYG{n}{cos\PYGZus{}angle} \PYG{o}{=} \PYG{n}{produit\PYGZus{}scalaire}\PYG{o}{/}\PYG{n}{norme\PYGZus{}wind}\PYG{o}{/}\PYG{n}{norme\PYGZus{}direction}
+      \PYG{k}{return} \PYG{n}{np}\PYG{o}{.}\PYG{n}{arccos}\PYG{p}{(}\PYG{n}{cos\PYGZus{}angle}\PYG{p}{)}\PYG{o}{*}\PYG{l+m+mi}{180}\PYG{o}{/}\PYG{n}{np}\PYG{o}{.}\PYG{n}{pi}
+
+   \PYG{k}{def} \PYG{n+nf}{distance\PYGZus{}ortho}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{x1\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y1\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{x2\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y2\PYGZus{}NAV}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Calcule la distance orthodromique en mile de (x1\PYGZus{}NAV, y1\PYGZus{}NAV) à (x2\PYGZus{}NAV, y2\PYGZus{}NAV)\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{long1} \PYG{o}{=} \PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN} \PYG{o}{+} \PYG{n}{x1\PYGZus{}NAV}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NAV\PYGZus{}CELLSIZE}\PYG{p}{)}\PYG{o}{*}\PYG{n}{np}\PYG{o}{.}\PYG{n}{pi}\PYG{o}{/}\PYG{l+m+mi}{180}
+      \PYG{n}{long2} \PYG{o}{=} \PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN} \PYG{o}{+} \PYG{n}{x2\PYGZus{}NAV}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NAV\PYGZus{}CELLSIZE}\PYG{p}{)}\PYG{o}{*}\PYG{n}{np}\PYG{o}{.}\PYG{n}{pi}\PYG{o}{/}\PYG{l+m+mi}{180}
+      \PYG{n}{lat1} \PYG{o}{=} \PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX} \PYG{o}{\PYGZhy{}} \PYG{n}{y1\PYGZus{}NAV}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NAV\PYGZus{}CELLSIZE}\PYG{p}{)}\PYG{o}{*}\PYG{n}{np}\PYG{o}{.}\PYG{n}{pi}\PYG{o}{/}\PYG{l+m+mi}{180}
+      \PYG{n}{lat2} \PYG{o}{=} \PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX} \PYG{o}{\PYGZhy{}} \PYG{n}{y2\PYGZus{}NAV}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NAV\PYGZus{}CELLSIZE}\PYG{p}{)}\PYG{o}{*}\PYG{n}{np}\PYG{o}{.}\PYG{n}{pi}\PYG{o}{/}\PYG{l+m+mi}{180}
+
+      \PYG{n}{deg} \PYG{o}{=} \PYG{l+m+mi}{180}\PYG{o}{/}\PYG{n}{np}\PYG{o}{.}\PYG{n}{pi}\PYG{o}{*}\PYG{n}{np}\PYG{o}{.}\PYG{n}{arccos}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{sin}\PYG{p}{(}\PYG{n}{lat1}\PYG{p}{)}\PYG{o}{*}\PYG{n}{np}\PYG{o}{.}\PYG{n}{sin}\PYG{p}{(}\PYG{n}{lat2}\PYG{p}{)} \PYG{o}{+} 
+                                \PYG{n}{np}\PYG{o}{.}\PYG{n}{cos}\PYG{p}{(}\PYG{n}{lat1}\PYG{p}{)}\PYG{o}{*}\PYG{n}{np}\PYG{o}{.}\PYG{n}{cos}\PYG{p}{(}\PYG{n}{lat2}\PYG{p}{)}\PYG{o}{*}\PYG{n}{np}\PYG{o}{.}\PYG{n}{cos}\PYG{p}{(}\PYG{n}{long2}\PYG{o}{\PYGZhy{}}\PYG{n}{long1}\PYG{p}{))}
+
+      \PYG{k}{return} \PYG{l+m+mi}{60}\PYG{o}{*}\PYG{n}{deg}
+   
+   \PYG{k}{def} \PYG{n+nf}{show\PYGZus{}nav}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Affiche le plan navigable\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{fig}\PYG{p}{,} \PYG{n}{ax} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{subplots}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+      \PYG{n}{img} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{),}
+                    \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{))}
+      \PYG{k}{for} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{):}
+         \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{):}
+            \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{176}\PYG{p}{,}\PYG{l+m+mi}{222}\PYG{p}{,}\PYG{l+m+mi}{237}\PYG{p}{]}
+            \PYG{k}{else}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{245}\PYG{p}{,}\PYG{l+m+mi}{219}\PYG{p}{,}\PYG{l+m+mi}{184}\PYG{p}{]}
+      \PYG{n}{ax}\PYG{o}{.}\PYG{n}{imshow}\PYG{p}{(}\PYG{n}{img}\PYG{p}{,} \PYG{n}{extent}\PYG{o}{=}\PYG{p}{[}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MAX}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX}\PYG{p}{])}
+      \PYG{c+c1}{\PYGZsh{} ax.xaxis.set\PYGZus{}major\PYGZus{}locator(IndexLocator(base=.25, offset=0))}
+      \PYG{c+c1}{\PYGZsh{} ax.yaxis.set\PYGZus{}major\PYGZus{}locator(IndexLocator(base=.25, offset=0))}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{legend}\PYG{p}{()}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{grid}\PYG{p}{(}\PYG{n}{which}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}major\PYGZdq{}}\PYG{p}{)}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{show}\PYG{p}{()}
+
+   \PYG{k}{def} \PYG{n+nf}{show\PYGZus{}dataset}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{time\PYGZus{}interval}\PYG{o}{=}\PYG{l+m+mi}{200}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Animation des données du vent sur fond de carte\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{fig}\PYG{p}{,} \PYG{n}{ax} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{subplots}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+      \PYG{n}{img} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{),}
+                    \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{))}
+      \PYG{k}{for} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{):}
+         \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{):}
+            \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{176}\PYG{p}{,}\PYG{l+m+mi}{222}\PYG{p}{,}\PYG{l+m+mi}{237}\PYG{p}{]}
+            \PYG{k}{else}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{245}\PYG{p}{,}\PYG{l+m+mi}{219}\PYG{p}{,}\PYG{l+m+mi}{184}\PYG{p}{]}
+      \PYG{n}{ax}\PYG{o}{.}\PYG{n}{imshow}\PYG{p}{(}\PYG{n}{img}\PYG{p}{,} \PYG{n}{extent}\PYG{o}{=}\PYG{p}{[}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MAX}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX}\PYG{p}{])}
+      \PYG{c+c1}{\PYGZsh{} ax.xaxis.set\PYGZus{}major\PYGZus{}locator(IndexLocator(base=.25, offset=0.125))}
+      \PYG{c+c1}{\PYGZsh{} ax.yaxis.set\PYGZus{}major\PYGZus{}locator(IndexLocator(base=.25, offset=0.125))}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{grid}\PYG{p}{(}\PYG{n}{which}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}major\PYGZdq{}}\PYG{p}{)}
+
+      \PYG{n}{X}\PYG{p}{,} \PYG{n}{Y} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{meshgrid}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{o}{.}\PYG{n}{coords}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}longitude\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{,}
+                         \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{o}{.}\PYG{n}{coords}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}latitude\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{)}
+      \PYG{n}{qr} \PYG{o}{=} \PYG{n}{ax}\PYG{o}{.}\PYG{n}{quiver}\PYG{p}{(}\PYG{n}{X}\PYG{p}{,} \PYG{n}{Y}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}u10\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}v10\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{])}
+      
+      \PYG{k}{def} \PYG{n+nf}{update}\PYG{p}{(}\PYG{n}{i}\PYG{p}{):}
+         \PYG{n}{qr}\PYG{o}{.}\PYG{n}{set\PYGZus{}UVC}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}u10\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{n}{i}\PYG{p}{],} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{dataset}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}v10\PYGZdq{}}\PYG{p}{]}\PYG{o}{.}\PYG{n}{data}\PYG{p}{[}\PYG{n}{i}\PYG{p}{])}
+         \PYG{n}{plt}\PYG{o}{.}\PYG{n}{savefig}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}dataset\PYGZus{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{i}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{.png\PYGZdq{}}\PYG{p}{)}
+         \PYG{k}{return} \PYG{n}{qr}
+      
+      \PYG{n}{anim} \PYG{o}{=} \PYG{n}{animation}\PYG{o}{.}\PYG{n}{FuncAnimation}\PYG{p}{(}\PYG{n}{fig}\PYG{p}{,}
+                                     \PYG{n}{update}\PYG{p}{,}
+                                     \PYG{n}{interval}\PYG{o}{=}\PYG{n}{time\PYGZus{}interval}\PYG{p}{,}
+                                     \PYG{n}{frames}\PYG{o}{=}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{TIMELINE}\PYG{p}{,}
+                                     \PYG{n}{repeat}\PYG{o}{=}\PYG{k+kc}{False}\PYG{p}{)}
+      \PYG{c+c1}{\PYGZsh{} anim.save(filename=\PYGZdq{}dataset\PYGZdq{}, writer=\PYGZdq{}imagemagick\PYGZdq{})}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{show}\PYG{p}{()}
+
+   \PYG{k}{def} \PYG{n+nf}{show\PYGZus{}path}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{path}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Affiche un chemin sur le plan navigable\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{fig}\PYG{p}{,} \PYG{n}{ax} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{subplots}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+      \PYG{n}{img} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{),}
+                    \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{))}
+      \PYG{k}{for} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{):}
+         \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{):}
+            \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{176}\PYG{p}{,}\PYG{l+m+mi}{222}\PYG{p}{,}\PYG{l+m+mi}{237}\PYG{p}{]}
+            \PYG{k}{else}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{245}\PYG{p}{,}\PYG{l+m+mi}{219}\PYG{p}{,}\PYG{l+m+mi}{184}\PYG{p}{]}
+
+      \PYG{k}{for} \PYG{n}{x}\PYG{p}{,} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n}{path}\PYG{p}{:}
+         \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{153}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{]}
+      \PYG{n}{ax}\PYG{o}{.}\PYG{n}{imshow}\PYG{p}{(}\PYG{n}{img}\PYG{p}{,} \PYG{n}{extent}\PYG{o}{=}\PYG{p}{[}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MAX}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX}\PYG{p}{])}
+      \PYG{c+c1}{\PYGZsh{} ax.xaxis.set\PYGZus{}major\PYGZus{}locator(IndexLocator(base=.25, offset=0))}
+      \PYG{c+c1}{\PYGZsh{} ax.yaxis.set\PYGZus{}major\PYGZus{}locator(IndexLocator(base=.25, offset=0))}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{grid}\PYG{p}{(}\PYG{n}{which}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}major\PYGZdq{}}\PYG{p}{)}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{show}\PYG{p}{()}
+
+   \PYG{k}{def} \PYG{n+nf}{show\PYGZus{}path\PYGZus{}3D}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{path}\PYG{p}{,} \PYG{n}{travel\PYGZus{}time}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Affiche un chemin en 3D projeté sur le plan navigable\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{fig} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{figure}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{)}
+      \PYG{n}{ax} \PYG{o}{=} \PYG{n}{fig}\PYG{o}{.}\PYG{n}{add\PYGZus{}subplot}\PYG{p}{(}\PYG{n}{projection}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}3d\PYGZsq{}}\PYG{p}{)}
+      \PYG{n}{X}\PYG{p}{,} \PYG{n}{Y} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{meshgrid}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{linspace}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MAX}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{),}
+                         \PYG{n}{np}\PYG{o}{.}\PYG{n}{linspace}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{))}
+      \PYG{n}{Z} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{n}{X}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{)}
+      
+      \PYG{n}{img} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{),}
+                    \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{))}
+      \PYG{k}{for} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{):}
+         \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{):}
+            \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{176}\PYG{p}{,}\PYG{l+m+mi}{222}\PYG{p}{,}\PYG{l+m+mi}{237}\PYG{p}{]}
+            \PYG{k}{else}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{245}\PYG{p}{,}\PYG{l+m+mi}{219}\PYG{p}{,}\PYG{l+m+mi}{184}\PYG{p}{]}
+
+      \PYG{n}{x\PYGZus{}path} \PYG{o}{=} \PYG{p}{[]}
+      \PYG{n}{y\PYGZus{}path} \PYG{o}{=} \PYG{p}{[]}
+      \PYG{n}{z\PYGZus{}time} \PYG{o}{=} \PYG{p}{[]}
+      \PYG{k}{for} \PYG{n}{x}\PYG{p}{,} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n}{path}\PYG{p}{:}
+         \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{153}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{]}
+         
+         \PYG{n}{x\PYGZus{}long} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN} \PYG{o}{+} \PYG{n}{x}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NAV\PYGZus{}CELLSIZE}
+         \PYG{n}{y\PYGZus{}lat} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX} \PYG{o}{\PYGZhy{}} \PYG{n}{y}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NAV\PYGZus{}CELLSIZE}
+         \PYG{n}{x\PYGZus{}path}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{x\PYGZus{}long}\PYG{p}{)}
+         \PYG{n}{y\PYGZus{}path}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{y\PYGZus{}lat}\PYG{p}{)}
+         \PYG{n}{z\PYGZus{}time}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]}\PYG{o}{/}\PYG{l+m+mi}{3600}\PYG{p}{)}
+      
+      \PYG{n}{ax}\PYG{o}{.}\PYG{n}{plot}\PYG{p}{(}\PYG{n}{x\PYGZus{}path}\PYG{p}{,} \PYG{n}{y\PYGZus{}path}\PYG{p}{,} \PYG{n}{z\PYGZus{}time}\PYG{p}{,} \PYG{l+s+s1}{\PYGZsq{}.\PYGZsq{}}\PYG{p}{,} \PYG{n}{zorder}\PYG{o}{=}\PYG{l+m+mi}{10}\PYG{p}{,} \PYG{n}{c}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}red\PYGZsq{}}\PYG{p}{,}\PYG{n}{markersize}\PYG{o}{=}\PYG{l+m+mi}{2}\PYG{p}{)}
+      \PYG{n}{ax}\PYG{o}{.}\PYG{n}{plot\PYGZus{}surface}\PYG{p}{(}\PYG{n}{X}\PYG{p}{,} \PYG{n}{Y}\PYG{p}{,} \PYG{n}{Z}\PYG{p}{,} \PYG{n}{facecolors}\PYG{o}{=}\PYG{n}{img}\PYG{o}{/}\PYG{l+m+mi}{255}\PYG{p}{,} \PYG{n}{antialiased}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{,} \PYG{n}{rasterized}\PYG{o}{=}\PYG{k+kc}{False}\PYG{p}{)}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{show}\PYG{p}{()}
+
+   \PYG{k}{def} \PYG{n+nf}{show\PYGZus{}path\PYGZus{}folium}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{path}\PYG{p}{,} \PYG{n}{name}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}\PYGZdq{}}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Affiche un chemin sur une carte interactive\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{longitudes} \PYG{o}{=} \PYG{p}{[}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN} \PYG{o}{+} \PYG{n}{pt}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NAV\PYGZus{}CELLSIZE} \PYG{k}{for} \PYG{n}{pt} \PYG{o+ow}{in} \PYG{n}{path}\PYG{p}{]}
+      \PYG{n}{latitudes} \PYG{o}{=} \PYG{p}{[}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX} \PYG{o}{\PYGZhy{}} \PYG{n}{pt}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NAV\PYGZus{}CELLSIZE} \PYG{k}{for} \PYG{n}{pt} \PYG{o+ow}{in} \PYG{n}{path}\PYG{p}{]}
+      \PYG{n}{carte} \PYG{o}{=} \PYG{n}{folium}\PYG{o}{.}\PYG{n}{Map}\PYG{p}{(}\PYG{n}{location}\PYG{o}{=}\PYG{p}{[}\PYG{n}{latitudes}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{longitudes}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]],} \PYG{n}{zoom\PYGZus{}start}\PYG{o}{=}\PYG{l+m+mi}{10}\PYG{p}{)}
+
+      \PYG{n}{chemin} \PYG{o}{=} \PYG{n}{folium}\PYG{o}{.}\PYG{n}{PolyLine}\PYG{p}{(}\PYG{n}{locations}\PYG{o}{=}\PYG{n+nb}{list}\PYG{p}{(}\PYG{n+nb}{zip}\PYG{p}{(}\PYG{n}{latitudes}\PYG{p}{,} \PYG{n}{longitudes}\PYG{p}{)),} \PYG{n}{color}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}blue\PYGZsq{}}\PYG{p}{)}
+      \PYG{n}{carte}\PYG{o}{.}\PYG{n}{add\PYGZus{}child}\PYG{p}{(}\PYG{n}{chemin}\PYG{p}{)}
+
+      \PYG{k}{if} \PYG{n}{name} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}\PYGZdq{}}\PYG{p}{:}
+         \PYG{n}{carte}\PYG{o}{.}\PYG{n}{save}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{()}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s1}{.html\PYGZsq{}}\PYG{p}{)}
+      \PYG{k}{else}\PYG{p}{:}
+         \PYG{n}{carte}\PYG{o}{.}\PYG{n}{save}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s1}{\PYGZsq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{name}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s1}{.html\PYGZsq{}}\PYG{p}{)}
+
+   \PYG{k}{def} \PYG{n+nf}{show\PYGZus{}isochrones}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{travel\PYGZus{}time}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Affiche les isochrones jusqu\PYGZsq{}au temps time\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{fig}\PYG{p}{,} \PYG{n}{ax} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{subplots}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{)}
+      \PYG{n}{img} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{),}
+                    \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{))}
+      
+      \PYG{n}{t\PYGZus{}max} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{floor}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{max}\PYG{p}{(}\PYG{n}{travel\PYGZus{}time}\PYG{p}{)}\PYG{o}{/}\PYG{l+m+mi}{3600}\PYG{p}{))}
+      \PYG{k}{if} \PYG{n}{t\PYGZus{}max} \PYG{o}{==} \PYG{l+m+mi}{0}\PYG{p}{:}
+         \PYG{k}{raise} \PYG{n+ne}{Exception}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Temps pas assez long\PYGZdq{}}\PYG{p}{)}
+      
+      \PYG{k}{for} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{):}
+         \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{):}
+            \PYG{n}{dt} \PYG{o}{=} \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]}
+            \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{==} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{245}\PYG{p}{,}\PYG{l+m+mi}{219}\PYG{p}{,}\PYG{l+m+mi}{184}\PYG{p}{]}
+            \PYG{k}{elif} \PYG{n}{dt} \PYG{o}{==} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{176}\PYG{p}{,}\PYG{l+m+mi}{222}\PYG{p}{,}\PYG{l+m+mi}{237}\PYG{p}{]}
+            \PYG{k}{else}\PYG{p}{:}
+               \PYG{n}{dt} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{floor}\PYG{p}{(}\PYG{n}{dt}\PYG{o}{/}\PYG{l+m+mi}{3600}\PYG{p}{))}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{60}\PYG{o}{+}\PYG{n+nb}{int}\PYG{p}{((}\PYG{l+m+mi}{255}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{60}\PYG{p}{)}\PYG{o}{*}\PYG{n}{dt}\PYG{o}{/}\PYG{n}{t\PYGZus{}max}\PYG{p}{),} \PYG{l+m+mi}{255}\PYG{o}{+}\PYG{n+nb}{int}\PYG{p}{((}\PYG{l+m+mi}{154}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{255}\PYG{p}{)}\PYG{o}{*}\PYG{n}{dt}\PYG{o}{/}\PYG{n}{t\PYGZus{}max}\PYG{p}{),} \PYG{l+m+mi}{0}\PYG{p}{]}
+      \PYG{n}{ax}\PYG{o}{.}\PYG{n}{imshow}\PYG{p}{(}\PYG{n}{img}\PYG{p}{,} \PYG{n}{extent}\PYG{o}{=}\PYG{p}{[}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MAX}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX}\PYG{p}{])}
+      \PYG{c+c1}{\PYGZsh{} ax.xaxis.set\PYGZus{}major\PYGZus{}locator(IndexLocator(base=.25, offset=0))}
+      \PYG{c+c1}{\PYGZsh{} ax.yaxis.set\PYGZus{}major\PYGZus{}locator(IndexLocator(base=.25, offset=0))}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{grid}\PYG{p}{(}\PYG{n}{which}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}major\PYGZdq{}}\PYG{p}{)}
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{show}\PYG{p}{()}
+
+   \PYG{k}{def} \PYG{n+nf}{show\PYGZus{}isochrones\PYGZus{}3D}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{travel\PYGZus{}time}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Affiche les isochrones en surface\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{fig} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{figure}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{)}
+      \PYG{n}{ax} \PYG{o}{=} \PYG{n}{fig}\PYG{o}{.}\PYG{n}{add\PYGZus{}subplot}\PYG{p}{(}\PYG{n}{projection}\PYG{o}{=}\PYG{l+s+s1}{\PYGZsq{}3d\PYGZsq{}}\PYG{p}{)}
+      \PYG{n}{X}\PYG{p}{,} \PYG{n}{Y} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{meshgrid}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{linspace}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LONG\PYGZus{}MAX}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{),}
+                         \PYG{n}{np}\PYG{o}{.}\PYG{n}{linspace}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MAX}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{LAT\PYGZus{}MIN}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{))}
+      
+      \PYG{n}{Z\PYGZus{}map} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{n}{X}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{)}
+      \PYG{n}{Z\PYGZus{}time} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{(}\PYG{n}{travel\PYGZus{}time}\PYG{p}{)}\PYG{o}{.}\PYG{n}{astype}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{float32}\PYG{p}{)}
+      \PYG{n}{Z\PYGZus{}time}\PYG{p}{[}\PYG{n}{Z\PYGZus{}time}\PYG{o}{==\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{=}\PYG{n}{np}\PYG{o}{.}\PYG{n}{nan}
+      \PYG{n}{Z\PYGZus{}time} \PYG{o}{=} \PYG{n}{Z\PYGZus{}time}\PYG{o}{/}\PYG{l+m+mi}{3600}
+      
+      \PYG{n}{img} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{,} \PYG{l+m+mi}{3}\PYG{p}{),}
+                    \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{))}
+      \PYG{k}{for} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{):}
+         \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{):}
+            \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{1}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{176}\PYG{p}{,}\PYG{l+m+mi}{222}\PYG{p}{,}\PYG{l+m+mi}{237}\PYG{p}{]}
+            \PYG{k}{else}\PYG{p}{:}
+               \PYG{n}{img}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{245}\PYG{p}{,}\PYG{l+m+mi}{219}\PYG{p}{,}\PYG{l+m+mi}{184}\PYG{p}{]}
+
+      \PYG{n}{jet} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{get\PYGZus{}cmap}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}jet\PYGZsq{}}\PYG{p}{)}
+      \PYG{n}{ax}\PYG{o}{.}\PYG{n}{plot\PYGZus{}surface}\PYG{p}{(}\PYG{n}{X}\PYG{p}{,} \PYG{n}{Y}\PYG{p}{,} \PYG{n}{Z\PYGZus{}time}\PYG{p}{,} \PYG{n}{alpha}\PYG{o}{=}\PYG{l+m+mf}{0.5}\PYG{p}{,} \PYG{n}{rstride} \PYG{o}{=} \PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{cstride} \PYG{o}{=} \PYG{l+m+mi}{1}\PYG{p}{,}
+                      \PYG{n}{cmap} \PYG{o}{=} \PYG{n}{jet}\PYG{p}{,} \PYG{n}{linewidth} \PYG{o}{=} \PYG{l+m+mi}{0}\PYG{p}{)}
+      \PYG{n}{ax}\PYG{o}{.}\PYG{n}{plot\PYGZus{}surface}\PYG{p}{(}\PYG{n}{X}\PYG{p}{,} \PYG{n}{Y}\PYG{p}{,} \PYG{n}{Z\PYGZus{}map}\PYG{p}{,} \PYG{n}{facecolors}\PYG{o}{=}\PYG{n}{img}\PYG{o}{/}\PYG{l+m+mi}{255}\PYG{p}{)}
+      
+      \PYG{n}{plt}\PYG{o}{.}\PYG{n}{show}\PYG{p}{()}
+   
+   \PYG{k}{def} \PYG{n+nf}{dijkstra}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{start}\PYG{p}{,} \PYG{n}{end}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Algorithme de Dijkstra\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{start\PYGZus{}time} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{()}
+
+      \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{==} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{:}
+         \PYG{k}{raise} \PYG{n+ne}{Exception}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Voie non navigable (depart)\PYGZdq{}}\PYG{p}{)}
+      \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{==} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{:}
+         \PYG{k}{raise} \PYG{n+ne}{Exception}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Voie non navigable (fin)\PYGZdq{}}\PYG{p}{)}
+
+      \PYG{n}{shape\PYGZus{}navigable} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{)}
+      \PYG{n}{shape\PYGZus{}prev} \PYG{o}{=} \PYG{p}{(}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{shape\PYGZus{}navigable}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{l+m+mi}{2}\PYG{p}{)}
+
+      \PYG{n}{visited} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{)}
+      \PYG{n}{travel\PYGZus{}time} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{,} \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{TIMELINE}\PYG{o}{*}\PYG{l+m+mi}{3600}\PYG{o}{*}\PYG{l+m+mi}{100}\PYG{p}{)}
+      \PYG{n}{prev} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{n}{shape\PYGZus{}prev}\PYG{p}{,} \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{))}
+
+      \PYG{n}{visited}\PYG{p}{[}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{=} \PYG{l+m+mi}{1}
+      \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{=} \PYG{l+m+mi}{0}
+
+      \PYG{c+c1}{\PYGZsh{} pq contient des éléments (t, x\PYGZus{}NAV y\PYGZus{}NAV)}
+      \PYG{n}{pq} \PYG{o}{=} \PYG{p}{[]}
+      \PYG{n}{heappush}\PYG{p}{(}\PYG{n}{pq}\PYG{p}{,} \PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]))}
+
+      \PYG{k}{while} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{pq}\PYG{p}{)}\PYG{o}{!=}\PYG{l+m+mi}{0} \PYG{o+ow}{and} \PYG{o+ow}{not} \PYG{n}{visited}\PYG{p}{[}\PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]:}
+         \PYG{n}{t}\PYG{p}{,} \PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV} \PYG{o}{=} \PYG{n}{heappop}\PYG{p}{(}\PYG{n}{pq}\PYG{p}{)}
+         \PYG{n}{visited}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{p}{][}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{]} \PYG{o}{=} \PYG{l+m+mi}{1}
+
+         \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{directions}\PYG{p}{)):}
+            \PYG{n}{d} \PYG{o}{=} \PYG{n}{directions}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]}
+            \PYG{n}{du}\PYG{p}{,} \PYG{n}{dv} \PYG{o}{=} \PYG{n}{d}
+            
+            \PYG{c+c1}{\PYGZsh{} on vérifie que le noeud voisin est accessible et navigable}
+            \PYG{k}{if} \PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{o}{\PYGZlt{}}\PYG{l+m+mi}{0} \PYG{o+ow}{or}
+                \PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{o}{\PYGZgt{}=}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]} \PYG{o+ow}{or}
+                \PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{o}{\PYGZlt{}}\PYG{l+m+mi}{0} \PYG{o+ow}{or}
+                \PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{o}{\PYGZgt{}=}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]):}
+               \PYG{k}{continue}
+            \PYG{n}{accessible} \PYG{o}{=} \PYG{k+kc}{True}
+            
+            \PYG{c+c1}{\PYGZsh{} on vérfie qu\PYGZsq{}il n\PYGZsq{}y a pas une case non navigable sur le chemin}
+            \PYG{k}{for} \PYG{n}{dir\PYGZus{}check} \PYG{o+ow}{in} \PYG{n}{directions\PYGZus{}check}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]:} 
+               \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dir\PYGZus{}check}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dir\PYGZus{}check}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{==} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{:}
+                  \PYG{n}{accessible} \PYG{o}{=} \PYG{k+kc}{False}
+                  \PYG{k}{break}
+            \PYG{k}{if} \PYG{o+ow}{not} \PYG{n}{accessible}\PYG{p}{:}
+               \PYG{k}{continue}
+
+            \PYG{c+c1}{\PYGZsh{} on calcule le temps de trajet au voisin à l\PYGZsq{}instant t}
+            \PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{closest\PYGZus{}wind\PYGZus{}measure}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{)}
+            \PYG{n}{distance} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{distance\PYGZus{}ortho}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{)} \PYG{c+c1}{\PYGZsh{} en mile}
+            \PYG{n}{w\PYGZus{}speed} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{wind\PYGZus{}speed}\PYG{p}{(}\PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{t}\PYG{p}{)}\PYG{o}{*}\PYG{l+m+mf}{1.944} \PYG{c+c1}{\PYGZsh{} conversion m/s en kn}
+            \PYG{n}{angle} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{angle\PYGZus{}attaque}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{t}\PYG{p}{,} \PYG{n}{d}\PYG{p}{)}
+            \PYG{n}{vitesse} \PYG{o}{=} \PYG{n}{pol}\PYG{o}{.}\PYG{n}{speed}\PYG{p}{(}\PYG{n}{w\PYGZus{}speed}\PYG{p}{,} \PYG{n}{angle}\PYG{p}{)} \PYG{c+c1}{\PYGZsh{} en kn (mile/h)}
+
+            \PYG{k}{if} \PYG{n}{vitesse} \PYG{o}{==} \PYG{l+m+mi}{0}\PYG{p}{:}
+               \PYG{k}{continue}
+
+            \PYG{n}{dt} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{round}\PYG{p}{(}\PYG{n}{distance}\PYG{o}{/}\PYG{n}{vitesse}\PYG{o}{*}\PYG{l+m+mi}{3600}\PYG{p}{))}
+
+            \PYG{k}{if} \PYG{n}{t}\PYG{o}{+}\PYG{n}{dt} \PYG{o}{\PYGZlt{}} \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{][}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{]:}
+               \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{][}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{]} \PYG{o}{=} \PYG{n}{t}\PYG{o}{+}\PYG{n}{dt}
+               \PYG{n}{prev}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{][}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{]} \PYG{o}{=} \PYG{n}{d}
+               \PYG{n}{heappush}\PYG{p}{(}\PYG{n}{pq}\PYG{p}{,} \PYG{p}{(}\PYG{n}{t}\PYG{o}{+}\PYG{n}{dt}\PYG{p}{,} \PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{))}
+
+      \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{):}
+         \PYG{k}{for} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{):}
+            \PYG{k}{if} \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{3600}\PYG{o}{*}\PYG{l+m+mi}{100}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{TIMELINE}\PYG{p}{:}
+               \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}
+
+      \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Temps d\PYGZsq{}execution : }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{()}\PYG{o}{\PYGZhy{}}\PYG{n}{start\PYGZus{}time}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{s\PYGZdq{}}\PYG{p}{)}
+      \PYG{k}{return} \PYG{n}{travel\PYGZus{}time}\PYG{p}{,} \PYG{n}{prev}
+   
+   \PYG{k}{def} \PYG{n+nf}{astar}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{start}\PYG{p}{,} \PYG{n}{end}\PYG{p}{,} \PYG{n}{alpha}\PYG{o}{=}\PYG{l+m+mi}{1}\PYG{p}{):}
+\PYG{+w}{      }\PYG{l+s+sd}{\PYGZdq{}\PYGZdq{}\PYGZdq{}Algorithme de Dijkstra\PYGZdq{}\PYGZdq{}\PYGZdq{}}
+      \PYG{n}{start\PYGZus{}time} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{()}
+
+      \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{==} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{:}
+         \PYG{k}{raise} \PYG{n+ne}{Exception}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Voie non navigable (depart)\PYGZdq{}}\PYG{p}{)}
+      \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{==} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{:}
+         \PYG{k}{raise} \PYG{n+ne}{Exception}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Voie non navigable (fin)\PYGZdq{}}\PYG{p}{)}
+
+      \PYG{n}{shape\PYGZus{}navigable} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{shape}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{)}
+      \PYG{n}{shape\PYGZus{}prev} \PYG{o}{=} \PYG{p}{(}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{shape\PYGZus{}navigable}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{l+m+mi}{2}\PYG{p}{)}
+
+      \PYG{n}{visited} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{)}
+      \PYG{n}{travel\PYGZus{}time} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{,} \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{TIMELINE}\PYG{o}{*}\PYG{l+m+mi}{3600}\PYG{o}{*}\PYG{l+m+mi}{100}\PYG{p}{)}
+      \PYG{n}{prev} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{full}\PYG{p}{(}\PYG{n}{shape}\PYG{o}{=}\PYG{n}{shape\PYGZus{}prev}\PYG{p}{,} \PYG{n}{fill\PYGZus{}value}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{))}
+
+      \PYG{n}{visited}\PYG{p}{[}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{=} \PYG{l+m+mi}{1}
+      \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{=} \PYG{l+m+mi}{0}
+
+      \PYG{k}{def} \PYG{n+nf}{heuristique}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{):}
+            \PYG{k}{return} \PYG{n}{alpha}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{distance\PYGZus{}ortho}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{])}\PYG{o}{/}\PYG{n}{pol}\PYG{o}{.}\PYG{n}{max\PYGZus{}speed}\PYG{o}{*}\PYG{l+m+mi}{3600}
+
+      \PYG{c+c1}{\PYGZsh{} pq contient des éléments (t+heuristique, t, x\PYGZus{}NAV y\PYGZus{}NAV)}
+      \PYG{n}{pq} \PYG{o}{=} \PYG{p}{[]}
+      \PYG{n}{heappush}\PYG{p}{(}\PYG{n}{pq}\PYG{p}{,} \PYG{p}{(}\PYG{n}{heuristique}\PYG{p}{(}\PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]),} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{start}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]))}
+
+      \PYG{k}{while} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{pq}\PYG{p}{)}\PYG{o}{!=}\PYG{l+m+mi}{0} \PYG{o+ow}{and} \PYG{o+ow}{not} \PYG{n}{visited}\PYG{p}{[}\PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{end}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]:}
+         \PYG{n}{cost}\PYG{p}{,} \PYG{n}{t}\PYG{p}{,} \PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV} \PYG{o}{=} \PYG{n}{heappop}\PYG{p}{(}\PYG{n}{pq}\PYG{p}{)}
+         \PYG{n}{visited}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{p}{][}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{]} \PYG{o}{=} \PYG{l+m+mi}{1}
+
+         \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{directions}\PYG{p}{)):}
+            \PYG{n}{d} \PYG{o}{=} \PYG{n}{directions}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]}
+            \PYG{n}{du}\PYG{p}{,} \PYG{n}{dv} \PYG{o}{=} \PYG{n}{d}
+            
+            \PYG{c+c1}{\PYGZsh{} on vérifie que le noeud voisin est accessible et navigable}
+            \PYG{k}{if} \PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{o}{\PYGZlt{}}\PYG{l+m+mi}{0} \PYG{o+ow}{or}
+                \PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{o}{\PYGZgt{}=}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]} \PYG{o+ow}{or}
+                \PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{o}{\PYGZlt{}}\PYG{l+m+mi}{0} \PYG{o+ow}{or}
+                \PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{o}{\PYGZgt{}=}\PYG{n}{shape\PYGZus{}navigable}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]):}
+               \PYG{k}{continue}
+            \PYG{n}{accessible} \PYG{o}{=} \PYG{k+kc}{True}
+            
+            \PYG{c+c1}{\PYGZsh{} on vérfie qu\PYGZsq{}il n\PYGZsq{}y a pas une case non navigable sur le chemin}
+            \PYG{k}{for} \PYG{n}{dir\PYGZus{}check} \PYG{o+ow}{in} \PYG{n}{directions\PYGZus{}check}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]:} 
+               \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{navigable}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dir\PYGZus{}check}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]][}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dir\PYGZus{}check}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]]} \PYG{o}{==} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{:}
+                  \PYG{n}{accessible} \PYG{o}{=} \PYG{k+kc}{False}
+                  \PYG{k}{break}
+            \PYG{k}{if} \PYG{o+ow}{not} \PYG{n}{accessible}\PYG{p}{:}
+               \PYG{k}{continue}
+
+            \PYG{c+c1}{\PYGZsh{} on calcule le temps de trajet au voisin à l\PYGZsq{}instant t}
+            \PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{closest\PYGZus{}wind\PYGZus{}measure}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{)}
+            \PYG{n}{distance} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{distance\PYGZus{}ortho}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{)} \PYG{c+c1}{\PYGZsh{} en mile}
+            \PYG{n}{w\PYGZus{}speed} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{wind\PYGZus{}speed}\PYG{p}{(}\PYG{n}{x\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{y\PYGZus{}ERA5}\PYG{p}{,} \PYG{n}{t}\PYG{p}{)}\PYG{o}{*}\PYG{l+m+mf}{1.944} \PYG{c+c1}{\PYGZsh{} conversion m/s en kn}
+            \PYG{n}{angle} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{angle\PYGZus{}attaque}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{p}{,} \PYG{n}{t}\PYG{p}{,} \PYG{n}{d}\PYG{p}{)}
+            \PYG{n}{vitesse} \PYG{o}{=} \PYG{n}{pol}\PYG{o}{.}\PYG{n}{speed}\PYG{p}{(}\PYG{n}{w\PYGZus{}speed}\PYG{p}{,} \PYG{n}{angle}\PYG{p}{)} \PYG{c+c1}{\PYGZsh{} en kn (mile/h)}
+
+            \PYG{k}{if} \PYG{n}{vitesse} \PYG{o}{==} \PYG{l+m+mi}{0}\PYG{p}{:}
+               \PYG{k}{continue}
+
+            \PYG{n}{dt} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{round}\PYG{p}{(}\PYG{n}{distance}\PYG{o}{/}\PYG{n}{vitesse}\PYG{o}{*}\PYG{l+m+mi}{3600}\PYG{p}{))}
+
+            \PYG{k}{if} \PYG{n}{t}\PYG{o}{+}\PYG{n}{dt} \PYG{o}{\PYGZlt{}} \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{][}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{]:}
+               \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{][}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{]} \PYG{o}{=} \PYG{n}{t}\PYG{o}{+}\PYG{n}{dt}
+               \PYG{n}{prev}\PYG{p}{[}\PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{][}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{]} \PYG{o}{=} \PYG{n}{d}
+               \PYG{n}{heappush}\PYG{p}{(}\PYG{n}{pq}\PYG{p}{,} \PYG{p}{(}\PYG{n}{t}\PYG{o}{+}\PYG{n}{dt}\PYG{o}{+}\PYG{n}{heuristique}\PYG{p}{(}\PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{),} \PYG{n}{t}\PYG{o}{+}\PYG{n}{dt}\PYG{p}{,} \PYG{n}{x\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{du}\PYG{p}{,} \PYG{n}{y\PYGZus{}NAV}\PYG{o}{+}\PYG{n}{dv}\PYG{p}{))}
+
+      \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LONG\PYGZus{}NAVIGABLE}\PYG{p}{):}
+         \PYG{k}{for} \PYG{n}{y} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{NB\PYGZus{}LAT\PYGZus{}NAVIGABLE}\PYG{p}{):}
+            \PYG{k}{if} \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{==} \PYG{l+m+mi}{3600}\PYG{o}{*}\PYG{l+m+mi}{100}\PYG{o}{*}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{TIMELINE}\PYG{p}{:}
+               \PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y}\PYG{p}{][}\PYG{n}{x}\PYG{p}{]} \PYG{o}{=} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}
+
+      \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Temps d\PYGZsq{}execution : }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{()}\PYG{o}{\PYGZhy{}}\PYG{n}{start\PYGZus{}time}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{s\PYGZdq{}}\PYG{p}{)}
+      \PYG{k}{return} \PYG{n}{travel\PYGZus{}time}\PYG{p}{,} \PYG{n}{prev}
+\end{Verbatim}

@@ -1,0 +1,675 @@
+% !TeX root = beamer.tex
+% pdflatex -shell-escape beamer
+\documentclass[12pt]{beamer}
+\usepackage[T1]{fontenc} % La police utilisée
+\usepackage[utf8]{inputenc} % L'encodage du document
+\usepackage[french]{babel} % Des options supplémentaires pour que le document soit en français (noms de sections, etc.)
+\usepackage{multirow}
+
+\usepackage{amsmath,amsfonts,amssymb} % Permet l'utilisation de différents symboles mathématiques
+\usepackage{stmaryrd}
+\usepackage{hyperref} % Insertion de liens URL
+\usepackage{tabularray} % Gestion des tableaux
+\usepackage{multirow} % Fusion de lignes dans un tableau
+\usepackage{graphicx} % Pour insérer des images
+\usepackage{caption}
+\usepackage{appendixnumberbeamer}
+\usepackage{forest}
+\captionsetup{font=footnotesize}
+\renewcommand{\footnotesize}{\fontsize{7pt}{2pt}\selectfont}
+\usepackage{tikz} % Pour faire des graphiques
+
+\setlength{\abovedisplayskip}{0pt} \setlength{\belowdisplayskip}{0pt} \setlength{\abovedisplayshortskip}{0pt} \setlength{\belowdisplayshortskip}{0pt}
+
+\title{Route optimale en course à la voile}
+\author{EVANO-VAUTRIN Gildas - Candidat n°30105}
+\date{}
+
+%%% Permet de créer des environnements définition/théorème personnalisés %%%
+\usepackage[breakable,most]{tcolorbox}
+
+\newtcbtheorem{defi}{Définition}{
+    % options de style éventuelles
+}{def}
+
+\newtcbtheorem{theo}{Théorème}{
+    % options de style éventuelles
+    colback=red!5!white,
+    colframe=black!25,
+    coltitle=black
+}{theor}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%% Environnement code %%%
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{language=Python,
+        basicstyle=\ttfamily,
+        keywordstyle=\color{teal},
+        commentstyle=\color{gray},
+        stringstyle=\color{violet},
+        identifierstyle=\color{blue},
+        breaklines=true,
+        showstringspaces=false,
+        tabsize=4,
+        captionpos=b}
+
+\tcbuselibrary{minted,breakable,xparse,skins}
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%% Environnement pseudo-code %%%
+\usepackage[vlined, french, onelanguage]{algorithm2e}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Des thèmes graphiques (à essayer)
+
+%\usetheme{default}
+%\usetheme{AnnArbor}
+%\usetheme{Antibes}
+%\usetheme{Bergen}
+%\usetheme{Berkeley}
+%\usetheme{Berlin}
+%\usetheme{Boadilla}
+\usetheme{CambridgeUS}
+%\usetheme{Copenhagen}
+%\usetheme{Darmstadt}
+%\usetheme{Dresden}
+%\usetheme{Frankfurt}
+%\usetheme{Goettingen}
+%\usetheme{Hannover}
+%\usetheme{Ilmenau}
+%\usetheme{JuanLesPins}
+%\usetheme{Luebeck}
+%\usetheme{Madrid}
+%\usetheme{Malmoe}
+%\usetheme{Marburg}
+%\usetheme{Montpellier}
+%\usetheme{PaloAlto}
+%\usetheme{Pittsburgh}
+%\usetheme{Rochester}
+%\usetheme{Singapore}
+%\usetheme{Szeged}
+%\usetheme{Warsaw}
+
+% As well as themes, the Beamer class has a number of color themes
+% for any slide theme. Uncomment each of these in turn to see how it
+% changes the colors of your current slide theme.
+
+%\usecolortheme{albatross}
+%\usecolortheme{beaver}
+%\usecolortheme{beetle}
+%\usecolortheme{crane}
+\usecolortheme{dolphin}
+%\usecolortheme{dove}
+%\usecolortheme{fly}
+%\usecolortheme{lily}
+%\usecolortheme{orchid}
+%\usecolortheme{rose}
+%\usecolortheme{seagull}
+%\usecolortheme{seahorse}
+%\usecolortheme{whale}
+%\usecolortheme{wolverine}
+
+\begin{document}
+\setbeamertemplate{navigation symbols}{}
+%\setbeamertemplate{headline}{} % Commenter pour ajouter une entête contenant le plan
+%\setbeamertemplate{footline}{} % Commenter pour ajouter un pied de page contenant le titre et l'auteur
+\makeatletter
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.75ex,dp=1.25ex,leftskip=.3cm plus1fill,rightskip=.3cm]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\insertauthor
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.75ex,dp=1.25ex,leftskip=.3cm,rightskip=.3cm plus1fill]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+\makeatother
+\setbeamertemplate{headline}
+{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.25ex,dp=1ex,right]{section in head/foot}%
+    \usebeamerfont{section in head/foot}\thesection\ \insertsectionhead\hspace*{2ex}
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.25ex,dp=1ex,left]{subsection in head/foot}%
+    \usebeamerfont{subsection in head/foot}\hspace*{2ex}\insertsubsectionhead
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+\frame{\titlepage} % Affiche la diapo de titre
+
+\begin{frame}
+\tableofcontents % Table des matières : il faut compiler deux fois pour la prendre en compte
+\end{frame}
+
+% \AtBeginSection[] % Permet de rajouter une diapo de plan à chaque début de section (facultatif)
+% {
+%  \begin{frame}<beamer>
+%  \tableofcontents[currentsection]
+%  \end{frame}
+% }
+\section{Modélisation}
+\subsection{Bases de données}
+\begin{frame}
+\frametitle{Bases de données}
+\begin{itemize}
+  \item Données bathymétrique (GEBCO)
+  \item Données météorologiques (ERA5)
+\end{itemize}
+\begin{overlayarea}{\textwidth}{\textheight}
+\only<1>{\begin{center} \includegraphics[width=0.7\textwidth]{img_prez/dataset_0.png} \end{center}}
+\only<2>{\begin{center} \includegraphics[width=0.7\textwidth]{img_prez/dataset_1.png} \end{center}}
+\only<3>{\begin{center} \includegraphics[width=0.7\textwidth]{img_prez/dataset_2.png} \end{center}}
+\only<4>{\begin{center} \includegraphics[width=0.7\textwidth]{img_prez/dataset_3.png} \end{center}}
+\only<5>{\begin{center} \includegraphics[width=0.7\textwidth]{img_prez/dataset_4.png} \end{center}}
+\only<6>{\begin{center} \includegraphics[width=0.7\textwidth]{img_prez/dataset_5.png} \end{center}}
+\only<7>{\begin{center} \includegraphics[width=0.7\textwidth]{img_prez/dataset_6.png} \end{center}}
+\end{overlayarea}
+\end{frame}
+
+\subsection{Polaire de vitesse}
+\begin{frame}
+\frametitle{Polaire de vitesse}
+Comment évaluer la vitesse théorique d'un bateau ?
+\begin{columns}[T]
+  \begin{column}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.8\textwidth]{img_prez/polaire.png}
+    \captionof{figure}{Polaire de vitesse (kn)\newline Pogo 40}
+  \end{column}
+  \begin{column}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.6\textwidth]{img_prez/pogo40.png}
+    \captionof{figure}{Pogo 40 - Route du Rhum 2006 B.STICHELBAUT}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\section{Parcours de graphe}
+\subsection{Formalisation}
+\begin{frame}
+\frametitle{Formalisation}
+Graphe orienté et pondéré $G = (S, A)$ avec :
+\pause
+\begin{itemize}
+  \item $(M, t)\in S$ où $M$ est un point repéré par son abscisse/ordonnée, $t\in \mathbb{N}$ le temps (en seconde)
+\end{itemize}
+\pause
+\begin{center}
+  \includegraphics[width=0.3\textwidth]{img_prez/dep.png}
+  \captionof{figure}{Déplacements élémentaires (cadran nord-est)}
+\end{center}
+\pause
+\begin{itemize}
+  \item Si $N$ peut être atteint depuis $M$ en $\delta t$ secondes à l'instant $t$, $(M, t)$ et $(N, t+\delta t)$ sont adjacents
+\end{itemize}
+\end{frame}
+
+\subsection{Plus court chemin}
+\begin{frame}
+\frametitle{Dijkstra}
+Calcul du plus court chemin entre Lorient et Brest
+\begin{columns}[T]
+  \begin{column}{0.5\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img_prez/pcc_dijkstra.png}
+    \captionof{figure}{Plus court chemin (9h56)}
+  \end{column}
+  \begin{column}{0.5\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img_prez/isochrones_dijkstra.png}
+    \captionof{figure}{Isochrones}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{A*}
+Heuristique : soit $E$ le point d'arrivée, pour tout point $M$ $$h(M) = \alpha \cdot \frac{DISTANCE(M, E)}{vitesse_{max}(polaire)}$$
+\begin{center}
+  \includegraphics[width=0.5\textwidth]{img_prez/isochrones_astar.png}
+  \captionof{figure}{Exploration par l'algorithme A* avec $\alpha = 1.5$ (10h03)}
+\end{center}
+\end{frame}
+
+\section{Algorithme génétique}
+\subsection{Principe général}
+\begin{frame}
+\frametitle{Principe général}
+Comment approcher la solution d'un problème d'optimisation ?
+\newline $\rightarrow$ Algorithme génétique
+\pause
+\begin{itemize}
+  \item Créer une population initiale
+  \item Tant que pas satisfait :
+  \begin{enumerate}
+    \item Evaluer les individus
+    \item Sélectionner certains individus
+    \item Croiser ces individus
+    \item Opérations de mutation
+  \end{enumerate}
+\end{itemize}
+\end{frame}
+
+% \begin{frame}
+% \frametitle{Applications}
+% Quelques exemples :
+% \begin{itemize}
+%   \item Optimiser les coûts de construction d'un hopital\footnote{Aidy, A.; Rady, M.; Mashhour, I.M.; Mahfouz, S.Y. Structural Design Optimization of Flat Slab Hospital Buildings Using Genetic Algorithms. Buildings 2022, 12, 2195. https://doi.org/10.3390/buildings12122195}
+%   \item Segmentation d'image vidéo\footnote{Abhijit Kundu; Vibhav Vineet; Vladlen Koltun, Feature Space Optimization for Semantic Video Segmentation. CVPR 2016}
+% \end{itemize}
+% \begin{center}
+%   \includegraphics[width=0.5\textwidth]{img_prez/FSO.jpg}
+% \end{center}
+% \end{frame}
+
+% \subsection{Implémentation}
+% \begin{frame}
+% \frametitle{Génération d'une population}
+% \begin{overlayarea}{\textwidth}{\textheight}
+%   \only<1>{Créer un chemin initial
+%     \begin{algorithm}[H]
+%       \scriptsize
+%       % \KwData{$M, N$ des points, $\eta$ un seuil}
+%       % \KwResult{Un chemin navigable de $M$ à $N$}
+%       \SetKwFunction{FMain}{creer\_chemin}
+%       \SetKwProg{Fn}{Fonction}{:}{}
+%       \Fn{\FMain{$M$, $N$, $\eta$}}{
+%         \eIf{$DISTANCE(M, N) < \eta$}
+%         {\KwRet{\{M, N\}}}
+%         {$P \leftarrow MID(M, N)$\\
+%         $D \leftarrow$ vecteur unitaire orthogonal à la direction $MN$\\
+%         $i \leftarrow 0$\\
+%         \While{pas terminé}
+%         {$M' \leftarrow P\pm i\cdot D$\\
+%         \If{$M'$ navigable}
+%         {\KwRet{creer\_chemin($M$, $M'$, $\eta$)$\cup$creer\_chemin($M'$, $N$, $\eta$)}}
+%         }}
+%       }
+%       \caption{creer\_chemin}
+%     \end{algorithm}}
+%   \only<2>{\begin{columns}[T]
+%     \begin{column}{0.5\textwidth}
+%       \centering
+%       \includegraphics[width=\textwidth]{img_prez/init_path.png}
+%       \captionof{figure}{Chemin renvoyé par \textbf{creer\_chemin}}
+%     \end{column}
+%     \begin{column}{0.5\textwidth}
+%       \centering
+%       \includegraphics[width=\textwidth]{img_prez/random_path.png}
+%       \captionof{figure}{Exemple de chemin créé aléatoirement à partir de celui à gauche}
+%     \end{column}
+%   \end{columns}}
+% \end{overlayarea}
+% \end{frame}
+
+\subsection{Implémentation}
+\begin{frame}
+\frametitle{Chemin initial}
+\centering
+\includegraphics[width=0.7\textwidth]{img_prez/init_path.png}
+\captionof{figure}{Résultat de $\textbf{creer\_chemin}$}
+\end{frame}
+
+\begin{frame}
+\frametitle{Génération d'une population}
+\centering
+\includegraphics[width=0.7\textwidth]{img_prez/random_path.png}
+\captionof{figure}{Exemple de chemin créé aléatoirement à partir du précédent}
+\end{frame}
+
+\begin{frame}
+\frametitle{Sélection}
+On commence par évaluer et trier tous les individus
+\pause
+\begin{itemize}
+  \item Sélection élitiste (troncature)
+  \item Sélection par rang : avec $1 \le p \le 2$ la température, $$P(R_i) = \frac 1 n \left (p-(2p-2)\cdot \frac{i-1}{n-1}\right ) \quad i \in \llbracket 1, n \rrbracket$$
+\end{itemize}
+\end{frame}
+
+% \begin{frame}[fragile]
+% \frametitle{Croisement}
+% Recoller le début et la fin de deux chemins de façon raisonnable, non déterministe
+% \begin{lstlisting}[language=Python, frame=single, basicstyle=\ttfamily\tiny]
+%   def cross_over(path1, path2):
+%     l1 = len(path1)
+%     l2 = len(path2)
+%     nb_couples = int(0.10*l1*l2)
+%     indices = [(randrange(l1), randrange(l2)) for i in range(nb_couples)]
+%     idx = np.argmin([distance_euclidienne(path1[i], path2[j]) for (i, j) in indices])
+%     i_merge, j_merge = indices[idx]
+
+%     if path1[i_merge] == path2[j_merge]:
+%         return path1[:i_merge]+path2[j_merge:]
+%     return path1[:i_merge+1]+path2[j_merge:]
+% \end{lstlisting}
+% \end{frame}
+
+\begin{frame}
+  \frametitle{Croisement}
+  Recoller le début et la fin de deux chemins
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{img_prez/crossover_init.png}
+      \captionof{figure}{Chemin 1 (noir) et chemin 2 (vert)}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{img_prez/crossover_res.png}
+      \captionof{figure}{Résultat du croisement}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Mutations}
+\begin{itemize}
+  \item Ajouter un point
+  \item Supprimer un point
+  \item Déplacer aléatoirement un point
+  \item Eliminer les virages serrés
+\end{itemize}
+\pause
+\begin{columns}[T]
+  \begin{column}{0.5\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img_prez/path_angle.png}
+    \captionof{figure}{Chemin initial}
+  \end{column}
+  \begin{column}{0.5\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img_prez/path_angle_mut.png}
+    \captionof{figure}{Résultat après l'élimination d'un virage}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Choix des paramètres}
+\begin{overlayarea}{\textwidth}{\textheight}
+  \only<1>{
+  Influence de la taille de la population
+  \begin{center}
+    \includegraphics[width=0.5\textwidth]{img_prez/sz50-75-100-125-150-legend.jpg}
+    \captionof{figure}{Résultats avec 50, 75, 100, 125, 150 individus (6 tests)}
+  \end{center}
+  }
+  \only<2>{
+  Environ...\footnote{Marek Obitko, \url{courses.cs.washington.edu/courses/cse473/06sp/GeneticAlgDemo/recom.html}}
+  \begin{itemize}
+    \item 80\% de croisement
+    \item quelques \% de mutations
+  \end{itemize}
+  On peut augmenter le nombre de mutations au fil des itérations
+  \begin{center}
+    \includegraphics[width=0.50\textwidth]{img_prez/evol_mutations.png}
+    \captionof{figure}{Exemple augmentation du nombre de mutations à la 100ème itération}
+  \end{center}
+  }
+\end{overlayarea}
+\end{frame}
+
+\section{Résultats et performances}
+\subsection{Comparaison des performances}
+\begin{frame}
+\frametitle{Comparaison des performances}
+Lorient-Brest :
+\begin{tabular}{|c|c|c|}
+  \hline
+  Algorithme & Meilleur chemin & Temps d'exécution \\
+  \hline
+  Dijkstra & 9h56 & 125s \\
+  \hline
+  A* \footnotesize{($\alpha = 1$)} & 9h56 & 71s \\
+  \hline
+  A* \footnotesize{($\alpha = 1.5$)} & 10h03 & 42s \\
+  \hline
+  Génétique & 10h30 - 11h & 35s \\
+  \hline
+\end{tabular}
+\begin{center}
+  \includegraphics[width=0.45\textwidth]{img_prez/38891.png}
+  \captionof{figure}{Exécution algorithme génétique : 10h48}
+\end{center}
+\end{frame}
+ 
+\subsection{Cohérence}
+\begin{frame}
+\frametitle{Cohérence}
+Route du Rhum 2006 - Class40
+\begin{columns}[T]
+  \begin{column}{0.5\textwidth}
+    \begin{tabular}{|c|c|c|}
+      \hline
+      Rang & Vainqueur & Temps \\
+      \hline
+      1 & Phil Sharp & 18j 10h \\
+      \hline
+      2 & Gildas Morvan & 19j 8h \\
+      \hline
+      3 & Ian Munslow & 21j 9h\\
+      \hline
+    \end{tabular}
+  \end{column}
+  \begin{column}{0.5\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{img_prez/rdr2006.png}
+    \captionof{figure}{Chemin optimal calculé : 18j 7h \newline (obtenu avec A* et $\alpha = 1$)}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\subsection{Conclusion}
+\begin{frame}
+\frametitle{Conclusion}
+\begin{itemize}
+  \item Illustre l'efficacité de A* par rapport à Dijkstra
+  \item Evalue correctement la durée d'un chemin
+  \item Permet de proposer différents chemins pertinents grâce à l'aléatoire
+\end{itemize}
+\end{frame}
+
+\appendix
+
+% Les frames dans l'annexe ne seront pas comptées dans le total
+\begin{frame}
+  \frametitle{Annexe : arborescence}
+  \begin{forest}
+    for tree={
+      grow=east,
+      parent anchor=east,
+      child anchor=west,
+      anchor=west,
+      l=1cm,  % Réduction de la distance horizontale entre les nœuds
+      s sep=0.3cm,  % Réduction de la distance verticale entre les nœuds
+      edge path={\noexpand\path [draw, \forestoption{edge}] (!u.parent anchor) -- (.child anchor)\forestoption{edge label};},
+      if n children=0{tier=word}{}
+    }
+    [root
+      [data
+        [era5\_bzh.grib, tier=word]
+        [gebco\_bzh.nc, tier=word]
+        [pogo40.txt, tier=word]
+      ]
+      [main.py, tier=word]
+      [map.py, tier=word]
+      [GA.py, tier=word]
+      [polaire.py, tier=word]
+      [tools.py, tier=word]
+    ]
+  \end{forest}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Annexe : conventions}
+  \includegraphics[width=\textwidth]{img_prez/conventions.jpg}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Annexe : formulaire}
+  \begin{itemize}
+    \item 1 mille marin = 1852 m (une minute d'arc sur la surface terrestre)
+    \item 1 noeud (kn) = 1,852 km/h = 0,514 m/s
+    \item Distance à vol d'oiseau (orthodromie) en milles marins entre $A(\varphi_A, \lambda_A)$ et $B(\varphi_B, \lambda_B)$ avec $\arccos$ en degré :
+    $$d = 60\arccos(\sin(\varphi_A) \sin(\varphi_B) + \cos(\varphi_A) \cos(\varphi_B) \cos(\lambda_B - \lambda_A))$$
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Annexe : pseudo-code Dijkstra}
+  \begin{algorithm}[H]
+    \scriptsize
+    \KwData{Graphe $G = (V, E)$, poids $w(v)$, sommet initial $v_i$}
+    \KwResult{$\delta$ les distances minimales à $v_i$}
+    {$O \leftarrow \{v_i\}$ \\
+    $S \leftarrow \{ \}$ \\
+    $\delta(v_i) \leftarrow 0$ \\
+    }
+    \While{$O \not = \emptyset$}
+    {$u \leftarrow argmin_{v\in O}(\delta(v))$ \\
+    $O \leftarrow O\setminus \{u\}$ \\
+    $S \leftarrow S\cup \{u\}$ \\
+    \ForEach{$v \in V$ voisin de u}{
+      \eIf{$v \not \in S$ et $v \not \in O$}{
+        $O \leftarrow O\cup \{v\}$ \\
+        $\delta(v) \leftarrow \delta(u) + w(u, v)$ \\
+      }{
+        $\delta(v) \leftarrow \min(\delta(v), \delta(u) + w(u, v))$ \\
+      }
+    }
+    }
+  \end{algorithm}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Annexe : correction Dijkstra}
+  \begin{theo}{}{}
+    A chaque étape de l'algorithme de Dijkstra, $\delta(v)$ correspond à :
+    \begin{itemize}
+      \item pour tout sommet $v \in S$, à la longueur $d(v_i, v)$ du plus court chemin menant de $v_i$ à $v$ dans le graphe
+      \item pour tout sommet $v \not \in S$, à la longueur du plus court chemin de menant de $v_i$ à $v$ ne
+      passant que par des sommets de $S$
+    \end{itemize}
+  \end{theo}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Annexe : admissibilité A*}
+  \begin{defi}{}{}
+    Dans $G=(V, E)$, en cherchant un chemin de $v_i$ à $v_j$, l'heuristique $h$ est admissible si $h(v_j) = 0$ et :
+    $$\forall v\in V, h(v) \leq d(v, v_j) $$
+  \end{defi}
+  \begin{theo}{}{}
+    Si l'heuristique utilisée dans A* est admissible, le chemin retourné est un plus court chemin.
+  \end{theo}
+\end{frame}
+
+% \begin{frame}
+%   \frametitle{Annexe : admissibilité A*}
+%   \textbf{Preuve :} \\
+%   Par contraposée, soit $v_1'$ le premier sommet du chemin renvoyé par A* qui n'est pas dans un plus court chemin \\
+%   \begin{align*}
+%     d(v_i, v_1') + h(v_1') &= \delta(v_1')+h(v_1')\\
+%                            &\ge \delta(v_j)+h(v_j)\\
+%                            &= \delta(v_j)\\
+%                            &> d(v_i, v_j)
+%   \end{align*}
+%   Donc $h(v_1') > d(v_1', v_j)$. Contredit le caractère admissible.
+% \end{frame}
+
+\begin{frame}
+  \frametitle{Annexe : admissibilité A*}
+  \fontsize{10pt}{5}\selectfont
+  \textbf{Preuve :} \\
+  Soit $P = (n_0 = v_i, n_1, \ldots, n_k = v_j)$ optimal. Par l'absurde, à l'instant avant de terminer, soit $n^*\in S \cap P$ d'indice maximal tel que $\delta (n^*) = d(v_i, n^*)$, et $n'$ son successeur dans $P$.\\
+  \begin{align*}
+    \delta (n') &\le \delta(n^*)+w(n^*, n')\\
+                &= d(v_i, n^*) + w(n^*, n')\\
+                &= d(v_i, n')\\
+  \end{align*}
+  Donc $\delta(n') = d(v_i, n')$. Puis :
+  \begin{align*}
+    \delta (n') + h(n') &= d(v_i, n') + h(n')\\
+                        &\le d(v_i, n') + d(n', v_j)\\
+                        &= d(v_i, v_j)\\
+                        &<\delta(v_j)\\
+                        &=\delta(v_j)+\underbrace{h(v_j)}_{=0}\\
+  \end{align*}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Annexe : performances algorithme génétique}
+  Résultat pour 100 itérations avec \textit{python -m cProfile -o perf.prof main.py}
+  \begin{center}
+    \includegraphics[width=0.9\textwidth]{img_prez/perf.png}
+  \end{center}
+\end{frame}
+
+\begin{figure}[H]
+  \textbf{tools.py}
+  \inputminted[
+  baselinestretch=1.2,
+  fontsize=\footnotesize,
+  obeytabs=true,
+  tabsize=4,
+  linenos,
+  numbersep=0pt]{python}
+  {/home/gildas/mp2i/TIPE/tools.py}
+\end{figure}
+
+\begin{figure}[H]
+  \textbf{polaire.py}
+  \inputminted[
+  baselinestretch=1.2,
+  fontsize=\footnotesize,
+  obeytabs=true,
+  tabsize=4,
+  linenos,
+  numbersep=0pt]{python}
+  {/home/gildas/mp2i/TIPE/polaire.py}
+\end{figure}
+
+\begin{figure}[H]
+  \textbf{GA.py}
+  \inputminted[
+  baselinestretch=1.2,
+  fontsize=\footnotesize,
+  obeytabs=true,
+  tabsize=4,
+  linenos,
+  numbersep=0pt]{python}
+  {/home/gildas/mp2i/TIPE/GA.py}
+\end{figure}
+
+\begin{figure}[H]
+  \textbf{map.py}
+  \inputminted[
+  baselinestretch=1.2,
+  fontsize=\footnotesize,
+  obeytabs=true,
+  tabsize=4,
+  linenos,
+  numbersep=0pt]{python}
+  {/home/gildas/mp2i/TIPE/map.py}
+\end{figure}
+
+\begin{figure}[H]
+  \textbf{main.py}
+  \inputminted[
+  baselinestretch=1.2,
+  fontsize=\footnotesize,
+  obeytabs=true,
+  tabsize=4,
+  linenos,
+  numbersep=0pt]{python}
+  {/home/gildas/mp2i/TIPE/main.py}
+\end{figure}
+
+\end{document}

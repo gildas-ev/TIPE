@@ -1,0 +1,15 @@
+\frametitle{Croisement}
+Recoller le début et la fin de deux chemins de façon raisonnable, non déterministe
+\begin{lstlisting}[language=Python, frame=single, basicstyle=\ttfamily\tiny]
+  def cross_over(path1, path2):
+    l1 = len(path1)
+    l2 = len(path2)
+    nb_couples = int(0.10*l1*l2)
+    indices = [(randrange(l1), randrange(l2)) for i in range(nb_couples)]
+    idx = np.argmin([distance_euclidienne(path1[i], path2[j]) for (i, j) in indices])
+    i_merge, j_merge = indices[idx]
+
+    if path1[i_merge] == path2[j_merge]:
+        return path1[:i_merge]+path2[j_merge:]
+    return path1[:i_merge+1]+path2[j_merge:]
+\end{lstlisting}

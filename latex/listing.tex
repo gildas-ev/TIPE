@@ -1,0 +1,150 @@
+\documentclass{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks = true,
+            linkcolor = blue,
+            urlcolor  = blue,
+            citecolor = blue,
+            anchorcolor = blue]{hyperref}
+
+\usepackage[parfill]{parskip}
+\setlength{\parskip}{5pt} %plus 1 minus 1}
+\setlength{\parindent}{30pt}
+\usepackage{titlesec}
+\usepackage{pifont}
+\usepackage{amssymb}
+
+\usepackage{libertine} %A font that actually contains many IPA symbols. This is the font you see in the preview to the right.
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usepackage{minted}
+
+\usepackage[T1]{fontenc}
+
+\pagenumbering{gobble}
+
+\usepackage{fancyhdr}
+\renewcommand{\footrulewidth}{1pt}
+\renewcommand{\headrulewidth}{0pt}
+\pagestyle{fancy}
+% \fancyhf{}  % Clear all header and footer fields
+\fancyfoot[L]{EVANO-VAUTRIN Gildas}
+\fancyfoot[R]{Candidat n°30105}
+
+\newcommand{\mintedStyleBw}{%
+  \renewcommand\fcolorbox[3][]{##3}%
+  \renewcommand\textcolor[3][]{##3}%
+}
+
+\makeatletter
+% let minted accept fancyvrb option "formatcom*"
+\minted@def@optfv{formatcom*}
+\makeatother
+
+%Changes the \maketitle command to be smaller and take up less space on a page. 
+\makeatletter         
+\def\@maketitle{   % custom maketitle 
+\noindent {\Large \bfseries \color{black} \@title}  \\ \hrule \noindent \@author \\ \@date  
+}
+
+%The code below will draw a circle around a piece of text. This is very useful for drawing attention to a word in a data example. use the command \circled{text} where the argument (`text' here) is what you want to be circled. This is illustrated in the Quick Reference Guide and the Paper Template. We do not know the provenance of this handy command so if the person who wrote this wants credit just let us know.
+
+\usepackage{tikz}
+
+\newcommand{\circled}[1]{\begin{tikzpicture}[baseline=(word.base)]
+\node[draw, rounded corners, text height=8pt, text depth=2pt, inner sep=2pt, outer sep=0pt, use as bounding box] (word) {#1};
+\end{tikzpicture}
+}
+
+\title{Carnet de bord TIPE}
+\author{Gildas EVANO-VAUTRIN}
+\date{\today} 
+
+\begin{document}
+\section*{tools.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/tools.py}
+\section*{polaire.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/polaire.py}
+\section*{GA.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/GA.py}
+\section*{map.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/map.py}
+\section*{main.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/main.py}
+
+% Double exemplaire
+\newpage
+\section*{tools.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/tools.py}
+\section*{polaire.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/polaire.py}
+\section*{GA.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/GA.py}
+\section*{map.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/map.py}
+\section*{main.py}
+\inputminted[
+    baselinestretch=0.9,
+    fontsize=\footnotesize,
+    obeytabs=true,
+    tabsize=4,
+    linenos,
+    formatcom*=\mintedStyleBw]{python}{/home/gildas/mp2i/TIPE/main.py}
+
+\end{document}

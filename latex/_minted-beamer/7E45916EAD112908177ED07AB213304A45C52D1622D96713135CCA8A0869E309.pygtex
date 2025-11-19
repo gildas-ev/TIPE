@@ -1,0 +1,75 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{import} \PYG{n+nn}{sys}
+\PYG{n}{sys}\PYG{o}{.}\PYG{n}{setrecursionlimit}\PYG{p}{(}\PYG{l+m+mi}{10000}\PYG{p}{)}
+
+\PYG{k+kn}{from} \PYG{n+nn}{tools} \PYG{k+kn}{import} \PYG{o}{*}
+\PYG{k+kn}{from} \PYG{n+nn}{polaire} \PYG{k+kn}{import} \PYG{o}{*}
+\PYG{k+kn}{from} \PYG{n+nn}{map} \PYG{k+kn}{import} \PYG{o}{*}
+\PYG{k+kn}{from} \PYG{n+nn}{GA} \PYG{k+kn}{import} \PYG{o}{*}
+
+\PYG{n}{pol} \PYG{o}{=} \PYG{n}{Polaire}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}data/pogo40.txt\PYGZdq{}}\PYG{p}{)}
+\PYG{n}{pol}\PYG{o}{.}\PYG{n}{show}\PYG{p}{()}
+
+\PYG{c+c1}{\PYGZsh{} map = Map(\PYGZdq{}data/era5\PYGZus{}trans.grib\PYGZdq{}, \PYGZdq{}data/gebco\PYGZus{}trans.nc\PYGZdq{}, facteur=75, offset=14)}
+\PYG{n+nb}{map} \PYG{o}{=} \PYG{n}{Map}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}data/era5\PYGZus{}bzh.grib\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}data/gebco\PYGZus{}bzh.nc\PYGZdq{}}\PYG{p}{,} \PYG{n}{facteur}\PYG{o}{=}\PYG{l+m+mi}{4}\PYG{p}{,} \PYG{n}{offset}\PYG{o}{=}\PYG{l+m+mi}{0}\PYG{p}{)}
+\PYG{c+c1}{\PYGZsh{} map = Map(\PYGZdq{}data/era5\PYGZus{}rdr2022.grib\PYGZdq{}, \PYGZdq{}data/gebco\PYGZus{}trans.nc\PYGZdq{}, facteur=50, offset=8*24+14)}
+\PYG{c+c1}{\PYGZsh{} map = Map(\PYGZdq{}data/era5\PYGZus{}rdr2006.grib\PYGZdq{}, \PYGZdq{}data/gebco\PYGZus{}trans.nc\PYGZdq{}, facteur=50, offset=28*24+13)}
+\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{show\PYGZus{}nav}\PYG{p}{()}
+\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{show\PYGZus{}dataset}\PYG{p}{()}
+
+\PYG{n}{x\PYGZus{}brest}\PYG{p}{,} \PYG{n}{y\PYGZus{}brest} \PYG{o}{=} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{closest\PYGZus{}coord}\PYG{p}{(}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{4.665}\PYG{p}{,} \PYG{l+m+mf}{48.312}\PYG{p}{)}
+\PYG{n}{x\PYGZus{}lorient}\PYG{p}{,} \PYG{n}{y\PYGZus{}lorient} \PYG{o}{=} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{closest\PYGZus{}coord}\PYG{p}{(}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{3.629168}\PYG{p}{,} \PYG{l+m+mf}{47.707465}\PYG{p}{)}
+\PYG{c+c1}{\PYGZsh{} x\PYGZus{}cadix, y\PYGZus{}cadix = map.closest\PYGZus{}coord(\PYGZhy{}6.370237, 36.462851)}
+\PYG{c+c1}{\PYGZsh{} x\PYGZus{}stmalo, y\PYGZus{}stmalo = map.closest\PYGZus{}coord(\PYGZhy{}2.087813, 48.737522)}
+\PYG{c+c1}{\PYGZsh{} x\PYGZus{}guadeloupe, y\PYGZus{}guadeloupe = map.closest\PYGZus{}coord(\PYGZhy{}60.864250, 16.589677)}
+
+\PYG{n}{travel\PYGZus{}time}\PYG{p}{,} \PYG{n}{prev} \PYG{o}{=} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{dijkstra}\PYG{p}{(}\PYG{n}{pol}\PYG{p}{,} \PYG{p}{(}\PYG{n}{x\PYGZus{}lorient}\PYG{p}{,} \PYG{n}{y\PYGZus{}lorient}\PYG{p}{),} \PYG{p}{(}\PYG{n}{x\PYGZus{}brest}\PYG{p}{,} \PYG{n}{y\PYGZus{}brest}\PYG{p}{))}
+\PYG{n}{path} \PYG{o}{=} \PYG{n}{retrive\PYGZus{}path}\PYG{p}{(}\PYG{n}{prev}\PYG{p}{,} \PYG{p}{(}\PYG{n}{x\PYGZus{}lorient}\PYG{p}{,} \PYG{n}{y\PYGZus{}lorient}\PYG{p}{),} \PYG{p}{(}\PYG{n}{x\PYGZus{}brest}\PYG{p}{,} \PYG{n}{y\PYGZus{}brest}\PYG{p}{))}
+\PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Temps de trajet : }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{np}\PYG{o}{.}\PYG{n}{round}\PYG{p}{(}\PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y\PYGZus{}brest}\PYG{p}{][}\PYG{n}{x\PYGZus{}brest}\PYG{p}{]}\PYG{o}{/}\PYG{l+m+mi}{3600}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{2}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{h  (}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{np}\PYG{o}{.}\PYG{n}{round}\PYG{p}{(}\PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y\PYGZus{}brest}\PYG{p}{][}\PYG{n}{x\PYGZus{}brest}\PYG{p}{]}\PYG{o}{/}\PYG{l+m+mi}{3600}\PYG{o}{/}\PYG{l+m+mi}{24}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{j)\PYGZdq{}}\PYG{p}{)}
+\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{show\PYGZus{}path}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}
+\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{show\PYGZus{}isochrones}\PYG{p}{(}\PYG{n}{travel\PYGZus{}time}\PYG{p}{)}
+
+\PYG{n}{travel\PYGZus{}time}\PYG{p}{,} \PYG{n}{prev} \PYG{o}{=} \PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{astar}\PYG{p}{(}\PYG{n}{pol}\PYG{p}{,} \PYG{p}{(}\PYG{n}{x\PYGZus{}lorient}\PYG{p}{,} \PYG{n}{y\PYGZus{}lorient}\PYG{p}{),} \PYG{p}{(}\PYG{n}{x\PYGZus{}brest}\PYG{p}{,} \PYG{n}{y\PYGZus{}brest}\PYG{p}{),} \PYG{l+m+mf}{1.5}\PYG{p}{)}
+\PYG{n}{path} \PYG{o}{=} \PYG{n}{retrive\PYGZus{}path}\PYG{p}{(}\PYG{n}{prev}\PYG{p}{,} \PYG{p}{(}\PYG{n}{x\PYGZus{}lorient}\PYG{p}{,} \PYG{n}{y\PYGZus{}lorient}\PYG{p}{),} \PYG{p}{(}\PYG{n}{x\PYGZus{}brest}\PYG{p}{,} \PYG{n}{y\PYGZus{}brest}\PYG{p}{))}
+\PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Temps de trajet : }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{np}\PYG{o}{.}\PYG{n}{round}\PYG{p}{(}\PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y\PYGZus{}brest}\PYG{p}{][}\PYG{n}{x\PYGZus{}brest}\PYG{p}{]}\PYG{o}{/}\PYG{l+m+mi}{3600}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{2}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{h  (}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{np}\PYG{o}{.}\PYG{n}{round}\PYG{p}{(}\PYG{n}{travel\PYGZus{}time}\PYG{p}{[}\PYG{n}{y\PYGZus{}brest}\PYG{p}{][}\PYG{n}{x\PYGZus{}brest}\PYG{p}{]}\PYG{o}{/}\PYG{l+m+mi}{3600}\PYG{o}{/}\PYG{l+m+mi}{24}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{j)\PYGZdq{}}\PYG{p}{)}
+\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{show\PYGZus{}path}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}
+\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{show\PYGZus{}isochrones}\PYG{p}{(}\PYG{n}{travel\PYGZus{}time}\PYG{p}{)}
+
+\PYG{n}{param} \PYG{o}{=} \PYG{p}{\PYGZob{}}
+   \PYG{l+s+s2}{\PYGZdq{}size\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mi}{100}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}nb\PYGZhy{}iter\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mi}{200}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}init\PYGZhy{}spread\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mi}{8}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}elite\PYGZhy{}selection\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mf}{0.1}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}quadratic\PYGZhy{}selection\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mf}{0.2}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}add\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mf}{0.015}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}edit\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mf}{0.035}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}spread\PYGZhy{}edit\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mi}{5}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}angle\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mf}{0.035}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}freq\PYGZhy{}del\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mf}{0.015}\PYG{p}{,}
+   \PYG{l+s+s2}{\PYGZdq{}resolution\PYGZdq{}}\PYG{p}{:}\PYG{l+m+mi}{4}\PYG{p}{,}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{n}{path}\PYG{p}{,} \PYG{n}{score}\PYG{p}{,} \PYG{n}{best\PYGZus{}score} \PYG{o}{=} \PYG{n}{run}\PYG{p}{(}\PYG{n+nb}{map}\PYG{p}{,} \PYG{n}{pol}\PYG{p}{,} \PYG{n}{x\PYGZus{}lorient}\PYG{p}{,} \PYG{n}{y\PYGZus{}lorient}\PYG{p}{,} \PYG{n}{x\PYGZus{}brest}\PYG{p}{,} \PYG{n}{y\PYGZus{}brest}\PYG{p}{,} \PYG{n}{param}\PYG{p}{)}
+\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{show\PYGZus{}path\PYGZus{}folium}\PYG{p}{(}\PYG{n}{path}\PYG{p}{,} \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{score}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+\PYG{n+nb}{map}\PYG{o}{.}\PYG{n}{show\PYGZus{}path}\PYG{p}{(}\PYG{n}{path}\PYG{p}{)}
+\PYG{n}{plt}\PYG{o}{.}\PYG{n}{plot}\PYG{p}{([}\PYG{n}{t}\PYG{o}{/}\PYG{l+m+mi}{3600} \PYG{k}{for} \PYG{n}{t} \PYG{o+ow}{in} \PYG{n}{best\PYGZus{}score}\PYG{p}{])}
+\PYG{n}{plt}\PYG{o}{.}\PYG{n}{xlabel}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Nb itérations\PYGZdq{}}\PYG{p}{)}
+\PYG{n}{plt}\PYG{o}{.}\PYG{n}{ylabel}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Temps (h)\PYGZdq{}}\PYG{p}{)}
+\PYG{n}{plt}\PYG{o}{.}\PYG{n}{ylim}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{)}
+\PYG{n}{plt}\PYG{o}{.}\PYG{n}{show}\PYG{p}{()}
+
+\PYG{c+c1}{\PYGZsh{} TESTS TAILLE POP}
+\PYG{c+c1}{\PYGZsh{} scores = []}
+\PYG{c+c1}{\PYGZsh{} for sz in [50, 75, 100, 125, 150]:}
+\PYG{c+c1}{\PYGZsh{}    print(f\PYGZdq{}Size \PYGZob{}sz\PYGZcb{}\PYGZdq{})}
+\PYG{c+c1}{\PYGZsh{}    param[\PYGZdq{}size\PYGZdq{}] = sz}
+\PYG{c+c1}{\PYGZsh{}    score\PYGZus{}current = []}
+\PYG{c+c1}{\PYGZsh{}    for i in range(6):}
+\PYG{c+c1}{\PYGZsh{}       path, score, best\PYGZus{}score = run(map, pol, x\PYGZus{}lorient, y\PYGZus{}lorient, x\PYGZus{}brest, y\PYGZus{}brest, param)}
+\PYG{c+c1}{\PYGZsh{}       score\PYGZus{}current.append(score/3600)}
+\PYG{c+c1}{\PYGZsh{}       print(f\PYGZdq{}Score \PYGZob{}score/3600\PYGZcb{}h\PYGZdq{})}
+\PYG{c+c1}{\PYGZsh{}    scores.append(score\PYGZus{}current)}
+\PYG{c+c1}{\PYGZsh{} plt.boxplot(scores)}
+\PYG{c+c1}{\PYGZsh{} plt.ylim(0)}
+\PYG{c+c1}{\PYGZsh{} plt.show()}
+\end{Verbatim}

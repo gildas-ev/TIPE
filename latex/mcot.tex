@@ -1,0 +1,113 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{url}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[frenchb]{babel}
+\usepackage{numprint}
+
+\usepackage{amsmath}
+\usepackage{mathrsfs}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+
+\usepackage[svgnames]{xcolor}
+\usepackage{geometry}
+
+\usepackage{graphicx}
+\usepackage{wrapfig}
+
+\usepackage[colorlinks = true,
+            linkcolor = blue,
+            urlcolor  = blue,
+            citecolor = blue,
+            anchorcolor = blue]{hyperref}
+
+\usepackage{tikz}
+\usepackage[framemethod=TikZ]{mdframed}
+\newenvironment{code}{%
+\begin{mdframed}[linecolor=Green,innerrightmargin=30pt,innerleftmargin=30pt,
+backgroundcolor=Black!5,
+skipabove=10pt,skipbelow=10pt,roundcorner=5pt,
+splitbottomskip=6pt,splittopskip=12pt]
+}{%
+\end{mdframed}
+}
+
+\title{Mise en Cohérence des Objectifs de TIPE \\
+Route optimale en course à la voile}
+\author{Gildas EVANO-VAUTRIN, MPI, \oldstylenums{2023}-\oldstylenums{2024}}
+\date{}
+
+% Un raccourci pour composer les unités correctement (en droit)
+% Exemple: $v = 10\U{m.s^{-1}}$
+\newcommand{\U}[1]{~\mathrm{#1}}
+
+\newcommand{\positionnementThematique}[1]{
+\section*{Positionnement thématique}
+{\it #1}}
+
+\newcommand{\motclefs}[2]{
+\section*{Mots-clefs}
+\begin{description}
+\item[Mots-clefs] -- #1 
+\item[Keywords]   -- #2
+\end{description}
+}
+
+\begin{document}
+
+\maketitle
+
+La course à la voile est un sport nautique dont les origines remontent au $\text{XVII}^\text{e}$ siècle en Angleterre et aux Pays-bas.
+Dans une compétition, le choix de la route à suivre est alors crucial et aujourd'hui les navigateurs sont conseillés par des routeurs à terre.
+
+Nous nous intéresserons à l'utilisation de l'informatique moderne pour trouver une route optimale dans un cadre compétitif.
+Mais ce champ de recherche s'applique aussi aux navires de transport, pour réduire leur consommation de carburant et donc leur impact environnemental.
+
+\positionnementThematique{Informatique pratique, Informatique théorique}
+
+\motclefs{Plus court chemin -- Course à la voile -- Algorithme génétique -- Isochrones -- Météorologie}{Shortest path -- Yacht racing -- Genetic algorithm -- Isochrones -- Meteorology}
+
+\section*{Bibliographie commentée}
+L'univers de la course à la voile a sû tirer profit des progrès technologiques de ces dernières décennies, en s'appuyant sur des innovations comme les matériaux composites mais aussi sur les télécommunications, l'imagerie satellite ou la puissance de calcul des ordinateurs.
+Il en résulte une diminution dratistique des temps réalisés lors des courses : à titre d'exemple le temps des vainqueurs de la Route du Rhum a été divisé par 3 en à peine 30 ans. La recherche et les routeurs s'attachent donc à optimiser très finement la route à prendre.
+
+Une des premières nécessités est de rendre compte de l'état de la mer en chaque lieu. Généralement on discrétise donc le plan d'eau en prenant un quadrillage avec une résolution adéquate pour laquelle on dispose de la profondeur d'eau et des conditions météorologiques à intervalles réguliers.
+Le trajet d'un bateau peut alors être modélisé par une suite de points de ce quadrillage. \textbf{[1]}
+
+L'architecte naval d'un bateau commercialisé met à disposition sa polaire de vitesse : un diagramme qui indique la vitesse théorique du bateau en fonction de la vitesse du vent et de l'angle que forme le bateau par rapport au vent. Cela permet alors de calculer le temps de trajet d'un bateau entre deux points voisins du quadrillage à un moment et une météo donné.
+Partant d'un point initial, l'algorithme de Dijkstra peut alors déterminer le temps de trajet optimal pour aller jusqu'à un autre point. On obtient des isochrones, qui représentent le pourtour atteignable en un temps fixé. \textbf{[2]} Si l'on souhaite seulement connaître le temps de trajet jusqu'à une destination finale comme c'est souvent le cas, l'algorithme A* et une heuristique simple peuvent réduire grandement le temps de calcul. \textbf{[3]}
+
+Les algorithmes génétiques sont une famille d'algorithmes bio-inspirés étudiés depuis les années 1960 et qui utilisent le principe de sélection naturelle pour résoudre des problèmes d'optimisation de nature très différentes : du problème de voyageur de commerce à la planification de rendez-vous dans un hôpital. Le processus général consiste à partir d'une population de solutions générées aléatoirement, puis procéder par itérations.
+Premièrement les solutions sont évaluées par une fonction de score, puis les meilleures sont tirées au sort. \textbf{[4]} Dans notre contexte on s'interesse au temps de trajet. Partant de ces meilleures solutions, on effectue des opérations dites de crossover qui consistent à créer de nouvelles solutions qui conservent le meilleur de leurs parentes, et des opérations de mutations pour espérer introduire des améliorations aléatoirement.
+Au fil des étapes, les routeurs peuvent obtenir des trajets tout aussi bon voire meilleurs qu'avec la première piste présentée. \textbf{[5]} \textbf{[6]}
+
+\section*{Problématique retenue}
+Comment simuler un trajet en course à la voile et déterminer la route optimale à emprunter en fonction des conditions météorologiques ?
+
+\section*{Objectifs du TIPE}
+
+\begin{enumerate}
+	\item Modéliser l'océan : dans l'espace en utilisant une cartographie et dans le temps en prenant en compte la météorologie, pour évaluer le temps de trajet d'un bateau pour une route donnée
+    \item Approcher une route optimale sous des conditions météorologiques grâce à l'algorithme A*
+    \item Implémenter un algorithme génétique pour calculer plus rapidement des routes plus longues
+    \item Comparer ces différentes méthodes et vérifier leur cohérence avec d'autres propositions de routage
+\end{enumerate}
+
+\section*{Références bibliographiques}
+\textbf{[1]} Marcin Życzkowski, "Sailing Route Planning Method Considering Various User Categories", Polish Maritime Research (2020)
+
+\textbf{[2]} Joanna Szlapczynska, Roman Smierzchalski, "ADOPTED ISOCHRONE METHOD IMPROVING SHIP SAFETY IN WEATHER ROUTING WITH EVOLUTIONARY APPROACH", International Journal of Reliability Quality and Safety Engineering (2007)
+
+\textbf{[3]} Pierre-Edouard Portier, Algorithmes A* et IDA*, \url{https://perso.liris.cnrs.fr/pierre-edouard.portier/teaching_2014_2015/ia/astar/astar.html#sec-5-3}
+
+\textbf{[4]} Wikipedia, Selection, \url{https://en.wikipedia.org/wiki/Selection_(genetic_algorithm)}
+
+\textbf{[5]} Stefan Kuhlemann, Kevin Tierney, "A genetic algorithm for finding realistic sea routes considering the weather", Journal of Heuristics (2020)
+
+\textbf{[6]} Xinqing Zhuang, Siqing Zhuang, Dongmei Su, Sheng Du, Yihua Liu, "TPS-Genetic Algorithm for Real-Time Sailing Route Planning based on Potential Field Theory", European Journal of Engineering and Technology Research (2023)
+
+\section*{DOT}
+\textcolor{red}{Je tiens en note sur un carnet l'avancement de mon TIPE, je complèterai le DOT plus tard}
+
+\end{document}

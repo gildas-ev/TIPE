@@ -1,0 +1,128 @@
+    Intro :
+Pour mon TIPE j'ai décidé de me pencher sur sport nautique : la course à la voile, et je me intéressé à la façon dont peut trouver
+une route optimale lors d'une course, ou au moins l'approcher.
+
+    Table des matières :
+Présenter les bases de données que j'utilise dans mon TIPE
+Puis je vais formaliser le problème grâce à un graphe, et utiliser des algorithmes usuels de plus court chemin
+Seconde approche avec des algorithmes génétiques
+Comparer les résultats obtenus
+
+    Bases de données :
+On discrétise l'océan en case navigable ou non.
+Données bathymétriques, c'est-à-dire qui fournit l'altitude/profondeur sur Terre
+Données météorologiques : vent UV, résolution temporelle de 1h
+
+    Polaire de vitesse :
+Fournit par le constructeur en général
+Le pogo40 car bateau éprouvé en course à la voile : concours dans la class 40 de la route du rhum
+
+    Formalisation :
+Les arêtes sont pondérées par le temps pour passer d'une case navigable à l'autre
+-> nécéssite d'introduire le temps dans les sommets
+-> on modélise une trajectoire réelle par des déplacements élémentaires
+-> deux sommets sont adjacents si l'on peut passer d'un point à l'autre par un déplacement élémentaire, auquel cas un faut incrémenter
+la variable temporelle de delta t, qu'on peut obtenir avec la polaire de vitesse et les données météo
+
+    Dijkstra :
+Isochrones : peut se tracer sur papier -> informatisé
+Chaque couche uniforme de couleur correspond aux lieux que peut atteindre le bateau en un temps fixé
+Montre l'exploration de Dijkstra : cohérent car vent de nord est
+
+    A* :
+Heuristique : prendre le temps à vol d'oiseau
+On rajoute le paramètre alpha pour rendre admissible (-> chemin optimal) ou non (-> temps de calcul)
+Ici l'exploration est largement réduite, au prix de seulement quelques minutes de plus
+
+    Principe général :
+Comme je le disais, une seconde méthode. Face à des problèmes d'optimisation, les algorithmes génétiques sont une famille d'algorithmes étudiée depuis les
+années 60. Comme suggéré dans le nom, ils s'inspirent du principe de sélection naturelle et utilisent l'aléatoire, pour approcher des solutions.
+On peut décrire les algorithmes génétiques par un schéma assez général :
+Tant que l'on ne satisfait pas un critère : par exemple moi un nombre d'itération
+
+    Génération :
+Commencer par créer un chemin navigable entre deux points.
+Récursivement, on prend le point au milieu, puis on vient parcourir le plan médian jusqu'à trouver une case navigable.
+Puis on répète récursivement sur chaque portion jusqu'à la résolution voulue.
+Ensuite on génère une population en bougant aléatoirement les points
+
+    Sélection :
+D'abord calculer la durée de chaque chemin et les trier.
+Principalement deux façons de de sélectionner : troncature, ou attribuer une probabilité à chaque individu d'être sélectionné en fonction de son rang
+
+    Croisement :
+Intuitivement on voudrait recoller le début d'un premier chemin avec la fin d'un deuxième chemin.
+Première approche -> pour gagner en rapidité et introduire de l'aléatoire j'ai choisis de générer
+environ 10% des couples d'indices, et prendre celui qui minimise la distance. Exemple
+
+    Mutations :
+Ajouter et supprimer un point aléatoirement
+Le déplacer
+Spécifiquement supprimer les points qui forment des angles très serrés (induit par la façon dont on génère la population)
+-> appel à creer_chemin pour les trous. Exemple
+
+    Optimisation des paramètres :
+Au dela d'une certaine taille, inutile
+Compromis entre croisements -> min local et mutations -> recherche aléatoire
+On peut augmenter les mutations APCR pour étendre la recherche du minimum
+
+    Comparaison des performances :
+Qu'en est-il des résultats. Je résume ici les meilleurs chemin que l'on trouve avec Dijkstra et A*. On voit la différence de performance entre les deux.
+L'algorithme génétique génère à chaque fois des solutions différentes, ici j'indique une fourchette des résultats, et un exemple.
+Gagne en temps d'exécution quitte à fournir un chemin un peu moins bon.
+
+    Cohérence :
+Faut-il encore que l'on modélise correctement la durée que met le bateau pour parcourir un chemin.
+Ici j'ai calculé le chemin optimal avec les conditions météorologiques de la Route du rhum 2006.
+Comparaison avec le classement de la class 40 (bateaux qui se rapprochent du pogo40)
+Normal car on a une information parfaite
+
+    Conclure :
+Montre visuellement le gain que propose A* par rapport à Dijkstra avec une heuristique qui se prête au contexte
+Les déplacements élémentaires parviennent à bien modéliser un chemin réel
+Algorithme génétique fournit plusieurs propositions pertinentes de chemins au skipper
+
+    Explication Dijkstra (wikipedia) :
+Il s'agit de construire progressivement un sous-graphe dans lequel sont classés les différents sommets par ordre croissant de leur distance minimale au sommet de départ. La distance correspond à la somme des poids des arcs empruntés.
+
+Au départ, on considère que les distances de chaque sommet au sommet de départ sont infinies, sauf pour le sommet de départ pour lequel la distance est nulle. Le sous-graphe de départ est l'ensemble vide.
+
+Au cours de chaque itération, on choisit en dehors du sous-graphe un sommet de distance minimale et on l'ajoute au sous-graphe. Ensuite, on met à jour les distances des sommets voisins de celui ajouté. La mise à jour s'opère comme suit : la nouvelle distance du sommet voisin est le minimum entre la distance existante et celle obtenue en ajoutant le poids de l'arc entre sommet voisin et sommet ajouté à la distance du sommet ajouté.
+
+On continue ainsi jusqu'à épuisement des sommets (ou jusqu'à sélection du sommet d'arrivée).
+
+    Correction Dijstra :
+On montre ce lemme par récurrence. On considère un sommet v à la k-ième itération. On distingue :
+- si v \in S : demeure dans S et \delta v n'est pas modifiée
+- si v est le sommet qui rentre dans S :
+on note u le premier sommet dans le complémentaire de S d'un chemin optimal de v_i à v
+d(v_i, v) = d(v_i, u) + d(u, v) par sous optimalité
+          >= d(v_i, u)
+          = \delta (u) car cette quantité correspond à la distance en passant par S, or u est en bordure de S
+          >= \delta (v) car c'est v qui a été choisit pour rentrer dans S
+On a l'autre inégalité à tout instant, donc ici égalité
+- si v reste dans le complémentaire de S :
+on note u le sommet qui rentre dans S, on disjoncte suivant que un chemin optimal de v_i à v passant par S passe par u ou pas : dans les deux cas sa longueur est min (\delta v, \delta u + w(u, v))
+
+    Preuve admissibilité A* :
+Par l'absurde, on suppose que A* ne renvoit pas un chemin optimal. On considère l'instant juste avant que l'algorithme termine,
+c'est-à-dire lorsque v_j est extrait de la file et on va montrer qu'il existait un sommet n' qui aurait dû être extrait avant.
+
+On commence par construire n'. On prend P un chemin optimal de v_i à v_j, et n* le sommet dans le chemin P d'indice maximal qui vérifie
+1) n* dans S, c'est à dire qu'il a été traité par l'algorithme
+2) delta(n*)=d(v_i, n)
+Il existe car v_i vérifie ces conditions.
+
+delta (n') <= delta(n*) + w(n*, n') par construction de delta
+            = d(v_i, n*) + w(n*, n') par hypothèse sur n*
+            = d(v_i, n') car on est sur un chemin optimal (principe de sous optimalité)
+
+On s'intéresse maintenant aux priorités dans la file : on a
+
+delta (n') + h(n') = d(v_i, n') + h(n') est la priorité de n'
+                   <= d(v_i, n') + d(n', v_j) car h est admissible
+                   = d(v_i, v_j) par sous-optimalité
+                   < delta(v_j) c'est notre hypothèse initiale, A* renvoit un chemin qui n'est pas optimal
+                   = delta(v_j) + h(v_j) car h(v_j)=0 par hypothèse
+
+Donc n' aurait dû être extrait avant v_j, ce qui est absurde.
